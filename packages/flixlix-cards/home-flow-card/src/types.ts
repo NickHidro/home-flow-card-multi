@@ -64,6 +64,16 @@ export type HouseCar = {
  * What the heat pump's label shows under its power, read from its climate entity: what it is
  * doing (`state`), its current temperature, or its current and target temperature.
  */
+/** An AC-coupled battery, such as a FoxESS beside a SolarEdge. */
+export type HouseAcBattery = {
+  name?: string;
+  /** One signed sensor, or a consumption/production pair. Read from stage 3. */
+  entity?: string | { consumption?: string; production?: string };
+  /** In %. */
+  state_of_charge?: string;
+  state_of_charge_severity?: ChargeSeverity;
+};
+
 export type HeatPumpStatus = "state" | "temperature" | "temperature_and_target";
 
 export const HEAT_PUMP_STATUSES: readonly HeatPumpStatus[] = [
@@ -172,6 +182,11 @@ type CardOptions = CardKeys<PowerFlowCardPlusConfig> & {
   car?: HouseCar;
   /** Draws a heat pump on the front wall, wired to the home's outlet. */
   heat_pump?: HouseHeatPump;
+  /**
+   * Draws a second, AC-coupled battery with its own inverter beside the main one. Stage 2 draws
+   * only its geometry and charge; its power, wires and label come in stage 3.
+   */
+  ac_battery?: HouseAcBattery;
 };
 
 /** The card's config: Power Flow Card Plus' options, with the nodes at the top level. */

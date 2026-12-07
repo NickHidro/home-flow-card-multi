@@ -9,8 +9,8 @@ import {
   project,
   roundedPath,
   type SceneLayout,
-  wireRoute,
 } from "./scene";
+import { houseWireRoute } from "./ac-scene";
 
 /** How round a wire's bends are, in screen units. */
 const BEND_RADIUS = 4;
@@ -36,7 +36,7 @@ const reversed = <T>(points: readonly T[]): T[] =>
  * Lanes keep apart by `wireScale` times `LANE_GAP`, so thicker wires never touch.
  */
 const route = (wire: HouseWire, layout: SceneLayout, wireScale: number) => {
-  const fromNode = wireRoute(wire.node, layout).map((point: Point) => project(point));
+  const fromNode = houseWireRoute(wire.node, layout).map((point: Point) => project(point));
   const laned = wire.lane ? offsetLine(fromNode, (wire.lane * LANE_GAP * wireScale) / 2) : fromNode;
   return roundedPath(wire.intoInverter ? laned : reversed(laned), BEND_RADIUS);
 };

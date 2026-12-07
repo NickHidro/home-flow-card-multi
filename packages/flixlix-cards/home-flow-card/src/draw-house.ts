@@ -12,6 +12,7 @@ import { heatPumpScene } from "./heat-pump-node";
 import { type HeatPumpConfig, houseLabels } from "./labels";
 import { includeLabel, includeLabelOf, leaderSvg } from "./render-labels";
 import { houseScene, includeCar } from "./render-scene";
+import { acBatteryLook } from "./ac-battery-node";
 import { HOUSE_SPAN, project, type SceneLayout } from "./scene";
 import { DEFAULT_STATE_OF_CHARGE_SEVERITY, type FlowConfig } from "./types";
 
@@ -78,6 +79,7 @@ export const drawHouse = (
   // a configured car keeps its place whether or not it is home, so the heat pump does too
   const layout: SceneLayout = frame ?? {
     car: Boolean(config.car),
+    acBattery: Boolean(config.ac_battery),
     generatorBesideGrid: config.mode === "energy" && hasGenerator(config),
   };
   const heatPump = heatPumpScene(hass, config.heat_pump, read);
@@ -96,6 +98,7 @@ export const drawHouse = (
     reserveGenerator,
     car: car.look,
     layout,
+    acBattery: layout.acBattery ? acBatteryLook(hass, config.ac_battery) : undefined,
   });
   scene.include(extent);
   // the car keeps its room while it is away, so the house does not jump as it comes and goes

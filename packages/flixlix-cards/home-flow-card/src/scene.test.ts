@@ -2,6 +2,14 @@ import { type ChargeLevel } from "@flixlix-cards/shared/utils/severity";
 import { mdiBatteryLow } from "@mdi/js";
 import { describe, expect, test } from "vite-plus/test";
 import {
+  AC_INVERTER,
+  AC_ROUTES,
+  AC_STACK_TOP,
+  acFixtures,
+  HOME_OVER_Z,
+  houseWireRoute,
+} from "./ac-scene";
+import {
   type Face,
   fixtures,
   INVERTER,
@@ -165,5 +173,42 @@ describe("house scene", () => {
   test("the heat pump's fan turns only while it runs", () => {
     expect(fan(true)).toMatchObject({ spin: true });
     expect(fan(false)).toMatchObject({ spin: false });
+  });
+});
+
+describe("an AC-coupled battery", () => {
+  const look = { icon: mdiBatteryLow, soc: 0.6 };
+  const home = houseWireRoute("home", { car: true, acBattery: true });
+
+  test("is its own inverter and stack, never part of the house's fixtures", () => {
+    expect(nodesOf(fixtures({ solar: true }))).not.toContain("ac_battery");
+    expect(nodesOf(acFixtures(look))).toEqual(["ac_inverter", "ac_battery"]);
+  });
+
+  test("leaves the home wire where it was without one", () => {
+    expect(houseWireRoute("home", { car: true })).toBe(WIRE_ROUTES.home);
+  });
+
+  test("the home wire runs over its inverter, from the inverter's top to the outlet's", () => {
+    const [x, y, z] = home.at(-1) ?? [0, 0, 0];
+    expect(x).toBeCloseTo(11.07);
+    expect(y).toBeGreaterThan(INVERTER.y0);
+    expect(y).toBeLessThan(INVERTER.y1);
+    expect(z).toBe(INVERTER.z1);
+    // across the second inverter's width it stays above it
+    const over = home.filter(([, py]) => py >= AC_INVERTER.y0 && py <= AC_INVERTER.y1);
+    for (const [, , pz] of over) {
+      expect(pz).toBe(HOME_OVER_Z);
+    }
+    expect(HOME_OVER_Z).toBeGreaterThan(AC_INVERTER.z1);
+    // into the outlet's top, which is 3.35 up the front wall
+    expect(home[0]?.[2]).toBeCloseTo(3.35);
+  });
+
+  test("its AC wire joins the two inverters and its DC wire rises from the stack", () => {
+    expect(AC_ROUTES.ac.at(-1)?.[1]).toBe(INVERTER.y1);
+    expect(AC_ROUTES.ac[0]?.[1]).toBe(AC_INVERTER.y0);
+    expect(AC_ROUTES.dc[0]?.[2]).toBeLessThan(AC_STACK_TOP);
+    expect(AC_ROUTES.dc.at(-1)?.[2]).toBe(AC_INVERTER.z0);
   });
 });

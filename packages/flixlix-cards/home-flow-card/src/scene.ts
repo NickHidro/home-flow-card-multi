@@ -14,14 +14,17 @@ export {
 } from "./geometry";
 
 /** A part of the house, one group per node so each can be clicked on its own. */
-export type SceneGroup = { node: HouseNode | "inverter" | "outlet"; shapes: Shape[] };
+export type SceneGroup = {
+  node: HouseNode | "inverter" | "outlet" | "ac_inverter" | "ac_battery";
+  shapes: Shape[];
+};
 
 /** Height of the gable roof above (x, y): ridge along x at y = 4. */
 export const roofHeight = (y: number): number => 8.6 - Math.abs(y - 4) * 0.85;
 
 /** The house is 11 long, 8 deep and 5.2 to the eaves; the front wall faces y = 8. */
 export const FRONT = 8;
-const LENGTH = 11;
+export const LENGTH = 11;
 const EAVES = 5.2;
 const EAVE_Y = 8.6;
 const BACK_EAVE_Y = -0.6;
@@ -71,7 +74,7 @@ const house = (): Shape[] => [
 ];
 
 const OUTLET = { x0: 7.6, x1: 8.6 } as const;
-const OUTLET_X = (OUTLET.x0 + OUTLET.x1) / 2;
+export const OUTLET_X = (OUTLET.x0 + OUTLET.x1) / 2;
 
 /** The plate on the front wall where the home wire ends. */
 const outlet = (): Shape[] => [
@@ -153,7 +156,7 @@ const socFill = (top: number, level: ChargeLevel | undefined): Face =>
 /** Where every wire meets, on the gable wall. */
 export const INVERTER = { y0: 4.5, y1: 5.6, z0: 2.3, z1: 3.4 } as const;
 export const INVERTER_Y = (INVERTER.y0 + INVERTER.y1) / 2;
-const INVERTER_Z = (INVERTER.z0 + INVERTER.z1) / 2;
+export const INVERTER_Z = (INVERTER.z0 + INVERTER.z1) / 2;
 
 const inverter = (): Shape[] => [
   ...box(
@@ -194,6 +197,8 @@ const generator = (): Shape[] => [
  */
 export type SceneLayout = {
   car: boolean;
+  /** An AC-coupled battery takes the gable left of the inverter, so the home wire goes over it. */
+  acBattery?: boolean;
   /**
    * An energy card's generator runs beside the grid rather than in its place, so their labels
    * show together and the grid's hangs under its cable instead.
@@ -264,8 +269,8 @@ export const GRID_LABEL_X = 19.5;
 const GRID_CABLE_END = 40;
 export const GRID_FADE_FROM: Point = [GRID_LABEL_X + 1.5, 5.05, 0];
 export const GRID_CABLE_START: Point = [LENGTH + 0.07, INVERTER_Y, 0.02];
-const ON_FRONT = FRONT + 0.07;
-const ON_GABLE = LENGTH + 0.07;
+export const ON_FRONT = FRONT + 0.07;
+export const ON_GABLE = LENGTH + 0.07;
 /**
  * Where the car's wire rises up the front wall, behind the car's nose and just left of the outlet,
  * so the wall left of it stays free for the heat pump.
@@ -345,13 +350,24 @@ export const wireRoute = (node: HouseNode, layout: SceneLayout): Point[] =>
  * Wires and fixtures from back to front, over the walls and roof. Each wire sits over the fixtures
  * it lies in front of and under those it runs into, as in 3D.
  */
-export const DRAW_ORDER: readonly ({ wire: HouseNode } | { part: SceneGroup["node"] })[] = [
+/** The AC-coupled battery's AC wire between the inverters, and its DC wire from its stack. */
+export type AcLink = "ac" | "dc";
+
+export const DRAW_ORDER: readonly (
+  | { wire: HouseNode }
+  | { part: SceneGroup["node"] }
+  | { link: AcLink }
+)[] = [
   { wire: "grid" }, // up into the inverter from below
   { wire: "generator" }, // beside the grid cable, out from under the generator
   { part: "generator" },
   { part: "battery" },
   { wire: "battery" }, // from the battery's visible side into the inverter's back
   { part: "inverter" },
+  { link: "ac" }, // onto the inverter's visible side, out of the second one's hidden back
+  { link: "dc" }, // up from behind the stack into the second inverter's bottom
+  { part: "ac_inverter" },
+  { part: "ac_battery" },
   { wire: "heat_pump" }, // out of the heat pump's side into the outlet's
   { part: "heat_pump" },
   { wire: "car" }, // into the outlet's side, from behind the car

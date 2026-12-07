@@ -34,6 +34,7 @@ import {
 import { carEntities, carScene, type CarStatus, carStatus, houseConditions } from "./car-node";
 import { drawHouse } from "./draw-house";
 import { withDefaults } from "./flow-defaults";
+import { acBatteryEntities } from "./ac-battery-node";
 import { heatPumpEntities } from "./heat-pump-node";
 import { liveHouse } from "./live-house";
 import { stageHtml } from "./render-stage";
@@ -65,11 +66,9 @@ registerCustomCard({
   version: version,
 });
 // the shared helper points at flixlix's docs site, which has no page for this fork
-const registered = window.customCards?.[window.customCards.length - 1] as
-  | { documentationURL?: string }
-  | undefined;
-if (registered) {
-  registered.documentationURL = FORK_README;
+const registered: unknown = window.customCards?.[window.customCards.length - 1];
+if (registered && typeof registered === "object") {
+  Object.assign(registered, { documentationURL: FORK_README });
 }
 
 @customElement(CARD_TYPE)
@@ -168,6 +167,7 @@ export class HomeFlowCard extends LitElement {
             ...watchedEntities(this._config),
             ...carEntities(this._config.car),
             ...heatPumpEntities(this._config.heat_pump),
+            ...acBatteryEntities(this._config.ac_battery),
           ]
         : []
     );

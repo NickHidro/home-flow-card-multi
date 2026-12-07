@@ -12,6 +12,7 @@ import { outlinePath } from "./car-outline";
 import { CAR_BOX, CAR_OUTLINES, CAR_SHADOW } from "./car-paths";
 import { type Extent } from "./extent";
 import { wiresSvg } from "./render-wires";
+import { AC_ROUTES, acFixtures } from "./ac-scene";
 import {
   DRAW_ORDER,
   faceTransform,
@@ -20,9 +21,11 @@ import {
   panelSeams,
   type Point,
   project,
+  roundedPath,
   type SceneGroup,
   type SceneLayout,
   SHADOW,
+  type BatteryLook,
   type Shape,
 } from "./scene";
 
@@ -91,6 +94,8 @@ export type SceneInput = {
   /** A car at home: charging or feeding the home, or parked and faded. */
   car?: "active" | "idle";
   layout: SceneLayout;
+  /** An AC-coupled battery with its own inverter: how its stack looks. */
+  acBattery?: BatteryLook;
 };
 
 const batteryLook = ({ nodes }: ReadyCardState, severity: ChargeSeverity) => {
@@ -173,11 +178,12 @@ export const houseScene = ({
   reserveGenerator,
   car,
   layout,
+  acBattery,
 }: SceneInput) => {
   const { nodes } = cardState;
   const hasGenerator = wires.some((wire) => wire.node === "generator");
   const heatPumpWire = wires.find((wire) => wire.node === "heat_pump");
-  const parts = fixtures({
+  const houseParts = fixtures({
     solar: nodes.solar.has,
     generator: hasGenerator,
     battery: batteryLook(cardState, severity),
@@ -188,6 +194,7 @@ export const houseScene = ({
       running: heatPumpWire.power > 0 && cardState.animate && cardState.family === "power",
     },
   });
+  const parts = acBattery ? [...houseParts, ...acFixtures(acBattery)] : houseParts;
   const include = (extent: Extent) => {
     [houseShell(), ...parts].forEach((part) => includeFaces(extent, part));
     SHADOW.forEach((point) => extent.include(project(point)));
@@ -208,14 +215,18 @@ export const houseScene = ({
     ${car === undefined ? nothing : svg`<polygon points=${points(CAR_SHADOW)} fill="var(--house-shadow)" filter="url(#house-car-blur)" opacity="0.9"></polygon>`}
     ${groupSvg(houseShell())}
     ${DRAW_ORDER.map((layer) =>
-      "wire" in layer
-        ? wiresSvg(
-            wires.filter((wire) => wire.node === layer.wire),
-            cardState.animate,
-            layout,
-            wireScale
-          )
-        : parts.filter((part) => part.node === layer.part).map(groupSvg)
+      "link" in layer
+        ? acBattery
+          ? svg`<path class="track ac-${layer.link}" d=${roundedPath(AC_ROUTES[layer.link].map(project), 4)}></path>`
+          : nothing
+        : "wire" in layer
+          ? wiresSvg(
+              wires.filter((wire) => wire.node === layer.wire),
+              cardState.animate,
+              layout,
+              wireScale
+            )
+          : parts.filter((part) => part.node === layer.part).map(groupSvg)
     )}
     ${car === undefined ? nothing : carSvg(car)}
   `;
