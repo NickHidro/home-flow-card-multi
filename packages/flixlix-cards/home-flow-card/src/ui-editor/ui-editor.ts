@@ -80,7 +80,7 @@ const withoutDefaultSeverity = (battery: Record<string, unknown>) => {
   return isDefault ? rest : battery;
 };
 
-@customElement("home-flow-card-editor")
+@customElement("home-flow-card-multi-editor")
 export class HomeFlowCardEditor extends LitElement implements LovelaceCardEditor {
   @property({ attribute: false }) public hass!: HomeAssistant;
   @state() private _config?: HomeFlowCardConfig;
@@ -259,6 +259,6 @@ export class HomeFlowCardEditor extends LitElement implements LovelaceCardEditor
 
 declare global {
   interface HTMLElementTagNameMap {
-    "home-flow-card-editor": HomeFlowCardEditor;
+    "home-flow-card-multi-editor": HomeFlowCardEditor;
   }
 }

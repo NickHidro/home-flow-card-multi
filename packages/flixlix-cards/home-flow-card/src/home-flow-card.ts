@@ -53,15 +53,26 @@ import { viewDropdownStyles } from "./view-dropdown";
 import { viewSelectorStyles } from "./view-selector";
 import { morphWord } from "./word-morph";
 
+/** This fork's own element name, so it can sit beside the original Home Flow Card. */
+const CARD_TYPE = "home-flow-card-multi";
+const FORK_README = "https://github.com/NickHidro/home-flow-card-multi#readme";
+
 registerCustomCard({
-  type: "home-flow-card",
-  name: "Home Flow Card",
+  type: CARD_TYPE,
+  name: "Home Flow Card Multi",
   description:
-    "Power or energy flows drawn on an isometric house: solar on the roof, a battery on the wall and every wire running through the inverter.",
+    "Home Flow Card fork: power flows on an isometric house, with a second, AC-coupled battery and inverter.",
   version: version,
 });
+// the shared helper points at flixlix's docs site, which has no page for this fork
+const registered = window.customCards?.[window.customCards.length - 1] as
+  | { documentationURL?: string }
+  | undefined;
+if (registered) {
+  registered.documentationURL = FORK_README;
+}
 
-@customElement("home-flow-card")
+@customElement(CARD_TYPE)
 export class HomeFlowCard extends LitElement {
   @property({ attribute: false }) public hass!: HomeAssistant;
   /** The config in the `entities` shape the shared pipeline reads, with defaults filled in. */
@@ -312,6 +323,6 @@ export class HomeFlowCard extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
-    "home-flow-card": HomeFlowCard;
+    "home-flow-card-multi": HomeFlowCard;
   }
 }

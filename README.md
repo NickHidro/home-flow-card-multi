@@ -1,3 +1,16 @@
+# Home Flow Card Multi
+
+A fork of [flixlix's Home Flow Card](https://cards.flixlix.com/home-flow-card), from the [flixlix-cards](https://github.com/flixlix/flixlix-cards) monorepo. It adds a **second, AC-coupled battery and inverter**: for example a FoxESS battery system wired alongside a SolarEdge hybrid inverter and its DC-coupled battery. The second inverter sits beside the first on the house's gable wall, with its battery as a floor-standing stack.
+
+- **Install:** HACS → three-dot menu → **Custom repositories** → add this repository's URL, category **Dashboard**. Then install **Home Flow Card Multi**.
+- **Card type:** `custom:home-flow-card-multi`. It has its own element name, so it can be installed beside the original Home Flow Card.
+- **Configuration:** the same as the original card ([docs](https://cards.flixlix.com/home-flow-card/configuration)), plus the second battery's options described below *(in progress)*.
+- **Source:** the card is in [`packages/flixlix-cards/home-flow-card`](packages/flixlix-cards/home-flow-card). Work happens on the `ac-coupled-battery` branch. Releases are built by GitHub Actions when a `v*` tag is pushed.
+
+All credit for the original card goes to [flixlix](https://github.com/flixlix). MIT licensed, as the original.
+
+---
+
 # Flixlix Cards
 
 [![open bugs](https://img.shields.io/github/issues/flixlix/flixlix-cards/bug?label=open%20bugs&style=flat-square)](https://github.com/flixlix/flixlix-cards/issues?q=is%3Aissue+state%3Aopen+label%3Abug)

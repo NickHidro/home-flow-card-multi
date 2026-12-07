@@ -1,9 +1,9 @@
 {
   "name": "home-flow-card",
   "private": true,
-  "version": "0.3.3-beta.4",
+  "version": "0.1.0",
   "type": "module",
-  "description": "An isometric house power flow card for Home Assistant",
+  "description": "Home Flow Card fork with a second, AC-coupled battery and inverter",
   "keywords": [
     "home-assistant",
     "homeassistant",
@@ -15,21 +15,21 @@
     "solar",
     "battery"
   ],
-  "main": "./dist/home-flow-card.js",
+  "main": "./dist/home-flow-card-multi.js",
   "exports": {
-    ".": "./dist/home-flow-card.js",
+    ".": "./dist/home-flow-card-multi.js",
     "./source": "./src/home-flow-card.ts"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/flixlix/flixlix-cards.git"
+    "url": "git+https://github.com/NickHidro/home-flow-card-multi.git"
   },
   "author": "flixlix",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/flixlix/flixlix-cards/issues"
+    "url": "https://github.com/NickHidro/home-flow-card-multi/issues"
   },
-  "homepage": "https://github.com/flixlix/flixlix-cards#readme",
+  "homepage": "https://github.com/NickHidro/home-flow-card-multi#readme",
   "scripts": {
     "build": "vp build",
     "release": "pnpm build && pnpm changeset tag",

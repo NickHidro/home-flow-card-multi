@@ -2,7 +2,7 @@ name: Test
 
 on:
   push:
-    branches: [main]
+    branches: [main, ac-coupled-battery]
   pull_request:
 
 concurrency:
@@ -37,17 +37,18 @@ jobs:
           node-version-file: ".nvmrc"
           cache: "pnpm"
 
+      # This fork ships only the home flow card: install, check and test just it and what it uses.
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --filter "home-flow-card..."
 
-      - name: Format, lint and type checks
-        run: pnpm check
+      - name: Type check
+        run: pnpm --filter home-flow-card typecheck
 
-      - name: Build cards (fails on syntax older browsers cannot parse)
-        run: pnpm build:cards
+      - name: Build (fails on syntax older browsers cannot parse)
+        run: pnpm --filter home-flow-card build
 
       - name: Test
-        run: pnpm test
+        run: pnpm --filter home-flow-card test
 
   visual:
     # Screenshot comparison in the image the baselines were made in (`pnpm test:visual`).
@@ -64,14 +65,14 @@ jobs:
         uses: pnpm/action-setup@v4
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --filter "home-flow-card..."
 
       - name: Visual tests
-        run: pnpm --recursive --filter "./packages/flixlix-cards/**" run test:visual
+        run: pnpm --filter home-flow-card run test:visual
 
       - name: Upload screenshot diffs
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: visual-diffs
-          path: packages/flixlix-cards/*/.vitest/attachments/
+          path: packages/flixlix-cards/home-flow-card/.vitest/attachments/

@@ -1,0 +1,55 @@
+# Builds Home Flow Card Multi and attaches it to a GitHub release when a version tag is pushed.
+# HACS installs the card from that release asset. The job uses the token GitHub issues to every
+# workflow run; no stored secret is needed.
+name: Release Home Flow Card Multi
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: "pnpm"
+
+      - name: Install the card's dependencies
+        run: pnpm install --frozen-lockfile --filter "home-flow-card..."
+
+      - name: Check the tag matches the card's version
+        run: |
+          version=$(jq -r .version packages/flixlix-cards/home-flow-card/package.json)
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match package.json version ${version}"
+            exit 1
+          fi
+
+      - name: Build
+        env:
+          # release bundles show only the version in the browser console, not the commit
+          RELEASE_BUILD: "true"
+        run: pnpm --filter home-flow-card build
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            packages/flixlix-cards/home-flow-card/dist/home-flow-card-multi.js \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "${GITHUB_REF_NAME}" \
+            --generate-notes
