@@ -11,7 +11,7 @@ import { genericPosition } from "./generic-options";
 import { heatPumpScene } from "./heat-pump-node";
 import { type HeatPumpConfig, houseLabels, type Label } from "./labels";
 import { labelRoomFor } from "./label-room";
-import { includeLabel, includeLabelOf, leaderSvg } from "./render-labels";
+import { AC_PADDING, includeLabel, includeLabelOf, leaderSvg } from "./render-labels";
 import { houseScene, includeCar } from "./render-scene";
 import { acBatteryLabel, acBatteryLook, acBatteryReading } from "./ac-battery-node";
 import { HOUSE_SPAN, project, type SceneLayout } from "./scene";
@@ -22,7 +22,6 @@ const HOUSE_MIDDLE = (project(HOUSE_SPAN[0])[0] + project(HOUSE_SPAN[1])[0]) / 2
 
 /** Room round the scene's edge; beside an AC-coupled battery the labels' room is measured, so less. */
 const PADDING = 10;
-const AC_PADDING = 5;
 
 /**
  * Whether the card has a generator to draw. Live it runs only during an outage, which needs the

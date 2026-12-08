@@ -22,6 +22,11 @@ const ASIDE_WIDTH = 50;
  * the card keeps its size as the numbers change.
  */
 const PLAIN_LABEL_WIDTH = 62;
+/**
+ * Room round the scene's edge beside an AC-coupled battery, where the labels' room is measured.
+ * A label hanging left takes it too, as the padding a centred box adds does not reach it.
+ */
+export const AC_PADDING = 5;
 const NAME_CHARACTER = 5.6;
 
 const baseWidth = (lines: number, aside: boolean, layout: SceneLayout, name = "") =>
@@ -78,7 +83,7 @@ export const includeLabel = (
   if (anchor.side === "left") {
     // hangs into the room the house's centring leaves, so it widens the box only past it
     extent.include([x + LABEL_INDENT * scale, end], 4);
-    extent.extend(x + LABEL_INDENT * scale - width, 4);
+    extent.extend(x + LABEL_INDENT * scale - width, layout.acBattery ? 4 + AC_PADDING : 4);
     return;
   }
   const left = x - LABEL_INDENT * scale;
