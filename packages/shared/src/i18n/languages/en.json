@@ -7,6 +7,7 @@
     "label": {
       "car": "Car",
       "heat_pump": "Heat pump",
+      "ac_battery": "AC battery",
       "motorbike": "Motorbike"
     },
     "view": {
@@ -51,6 +52,7 @@
     "topology_isolated_battery": "Isolated battery (no battery ↔ grid)",
     "base_decimals": "Base Decimals",
     "battery": "Battery",
+    "ac_battery": "AC-coupled battery",
     "calculate_flow_rate": "Calculate Flow Rate",
     "circle_animation": "Circle Animation",
     "clickable_entities": "Clickable Entities",

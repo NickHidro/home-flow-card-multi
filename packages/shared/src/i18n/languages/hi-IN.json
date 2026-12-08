@@ -7,6 +7,7 @@
     "label": {
       "car": "कार",
       "heat_pump": "हीट पंप",
+      "ac_battery": "एसी बैटरी",
       "motorbike": "मोटरसाइकिल"
     },
     "view": {
@@ -51,6 +52,7 @@
     "topology_isolated_battery": "पृथक बैटरी (बैटरी ↔ ग्रिड नहीं)",
     "base_decimals": "बेस दशमलव",
     "battery": "बैटरी",
+    "ac_battery": "एसी-युग्मित बैटरी",
     "calculate_flow_rate": "प्रवाह दर की गणना करें",
     "circle_animation": "सर्कल एनिमेशन",
     "clickable_entities": "क्लिक करने योग्य इकाइयाँ",

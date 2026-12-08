@@ -41,6 +41,8 @@ const selectorFields = [
   "solar",
   "consumption",
   "production",
+  "consumption",
+  "production",
   "home",
   "generator",
   "car",
@@ -172,6 +174,7 @@ describe("editor", () => {
       "grid",
       "solar",
       "battery",
+      "ac_battery",
       "generator",
       "home",
       "car",
@@ -201,6 +204,7 @@ describe("editor", () => {
       "sensor.import / sensor.export · 250 W · 0 W",
       "sensor.pv · 1,200 W",
       "sensor.battery · -800 W · 55 %",
+      "Not configured",
       "Not configured",
       "Not configured",
       "Not configured",
@@ -412,6 +416,63 @@ describe("editor", () => {
         },
       },
     ]);
+    editor.remove();
+  });
+
+  test("the AC-coupled battery's page: its power, its charge, its name, then how it reads", async () => {
+    const { editor, open, schema, fields, data, change, changes } = await mountEditor();
+    await open("ac_battery");
+
+    expect(editor.shadowRoot?.querySelector("flixlix-subpage-header")?.header).toBe(
+      "AC-coupled battery"
+    );
+    expect(topLevel(schema())).toEqual([
+      "entity",
+      "entity",
+      "state_of_charge",
+      "name",
+      "state_of_charge_severity",
+      "(group)",
+    ]);
+    expect(fields()).toEqual(
+      expect.arrayContaining(["invert_state", "display_zero_tolerance", "red", "yellow"])
+    );
+    expect(fields()).not.toEqual(expect.arrayContaining(["icon", "use_metadata"]));
+    expect(data()).toMatchObject({ state_of_charge_severity: { red: 15, yellow: 30 } });
+
+    const entity = { consumption: "sensor.foxess_discharge", production: "sensor.foxess_charge" };
+    change({ entity, state_of_charge_severity: { red: 15, yellow: 30 } });
+    change({ entity, state_of_charge_severity: { red: 10, yellow: 30 } });
+    expect(changes).toEqual([
+      { type: "custom:home-flow-card", ac_battery: { entity } },
+      {
+        type: "custom:home-flow-card",
+        ac_battery: { entity, state_of_charge_severity: { red: 10, yellow: 30 } },
+      },
+    ]);
+    editor.remove();
+  });
+
+  test("the AC-coupled battery's link shows its power and its charge", async () => {
+    const { editor, links } = await mountEditor(
+      {
+        ac_battery: {
+          entity: { consumption: "sensor.foxess_discharge", production: "sensor.foxess_charge" },
+          state_of_charge: "sensor.foxess_soc",
+        },
+      },
+      {
+        "sensor.foxess_discharge": sensor("1.2", { unit: "kW" }),
+        "sensor.foxess_charge": sensor("0", { unit: "kW" }),
+        "sensor.foxess_soc": sensor("64", { unit: "%" }),
+      }
+    );
+    const link = links().find((each) => each.getAttribute("path") === "ac_battery");
+
+    expect(link?.getAttribute("header")).toBe("AC-coupled battery");
+    expect(link?.getAttribute("secondary")).toBe(
+      "sensor.foxess_discharge / sensor.foxess_charge · 1.2 kW · 0 kW · 64 %"
+    );
     editor.remove();
   });
 

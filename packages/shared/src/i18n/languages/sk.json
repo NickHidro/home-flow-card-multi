@@ -7,6 +7,7 @@
     "label": {
       "car": "Auto",
       "heat_pump": "Tepelné čerpadlo",
+      "ac_battery": "AC batéria",
       "motorbike": "Motorka"
     },
     "view": {
@@ -51,6 +52,7 @@
     "topology_isolated_battery": "Izolovaná batéria (bez batéria ↔ sieť)",
     "base_decimals": "Desatinné miesta pre základ",
     "battery": "Batéria",
+    "ac_battery": "Batéria pripojená na AC",
     "calculate_flow_rate": "Počítať prietok",
     "circle_animation": "Kruhová animácia",
     "clickable_entities": "Entity, na ktoré sa dá kliknúť",

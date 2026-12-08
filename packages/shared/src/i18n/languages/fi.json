@@ -7,6 +7,7 @@
     "label": {
       "car": "Auto",
       "heat_pump": "Lämpöpumppu",
+      "ac_battery": "AC-akku",
       "motorbike": "Moottoripyörä"
     },
     "view": {
@@ -51,6 +52,7 @@
     "topology_isolated_battery": "Erillinen akku (ei akku ↔ verkko)",
     "base_decimals": "Whien desimaalit",
     "battery": "Akku",
+    "ac_battery": "AC-kytketty akku",
     "calculate_flow_rate": "Laske virtausnopeus",
     "circle_animation": "Ympyräanimaatio",
     "clickable_entities": "Napautettavat kohteet",

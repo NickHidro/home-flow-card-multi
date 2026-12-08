@@ -7,6 +7,7 @@
     "label": {
       "car": "Auto",
       "heat_pump": "Wärmepumpe",
+      "ac_battery": "AC-Batterie",
       "motorbike": "Motorrad"
     },
     "view": {
@@ -51,6 +52,7 @@
     "topology_isolated_battery": "Isolierte Batterie (kein Batterie ↔ Netz)",
     "base_decimals": "Dezimalstellen für Basis",
     "battery": "Batterie",
+    "ac_battery": "AC-gekoppelte Batterie",
     "calculate_flow_rate": "Flussrate berechnen",
     "circle_animation": "Kreisanimation",
     "clickable_entities": "Klickbare Entitäten",

@@ -72,6 +72,23 @@ const more = <const Fields, const Extra extends readonly unknown[]>(fields: Fiel
     schema: [{ type: "grid", name: "", schema: fields }, ...extra],
   }) as const;
 
+const severity = {
+  type: "expandable",
+  name: "state_of_charge_severity",
+  title: localize("editor.state_of_charge_severity"),
+  icon: "mdi:battery-heart-variant",
+  schema: [
+    {
+      type: "grid",
+      name: "",
+      schema: [
+        { name: "red", selector: percent },
+        { name: "yellow", selector: percent },
+      ],
+    },
+  ],
+} as const;
+
 const batteryFields = [
   { name: "state_of_charge", selector: { entity: {} } },
   {
@@ -87,23 +104,25 @@ const batteryFields = [
     },
   },
   { type: "grid", name: "", schema: [name, { name: "icon", selector: { icon: {} } }] },
-  {
-    type: "expandable",
-    name: "state_of_charge_severity",
-    title: localize("editor.state_of_charge_severity"),
-    icon: "mdi:battery-heart-variant",
-    schema: [
-      {
-        type: "grid",
-        name: "",
-        schema: [
-          { name: "red", selector: percent },
-          { name: "yellow", selector: percent },
-        ],
-      },
-    ],
-  },
+  severity,
 ] as const;
+
+/**
+ * The FoxESS beside the inverter: its power, one sensor or a pair, its charge and name; how its
+ * power reads under "More options". No icon or colours of its own: it is drawn, not a circle.
+ */
+const acBatteryFields = (mode: HomeFlowMode | undefined) =>
+  [
+    entity,
+    getEntitySeparatedSelectionSchema(),
+    { name: "state_of_charge", selector: { entity: {} } },
+    name,
+    severity,
+    more(
+      readingFields(mode).filter((field) => field.name !== "use_metadata"),
+      []
+    ),
+  ] as const;
 
 const heatPumpFields = [
   entity,
@@ -171,6 +190,7 @@ export const nodeSchemas = (mode: HomeFlowMode | undefined) => ({
   generator: [entity, name],
   car: [entity, { name: "state_of_charge", selector: { entity: {} } }, name],
   heat_pump: heatPumpFields,
+  ac_battery: acBatteryFields(mode),
   home: homeFields,
 });
 

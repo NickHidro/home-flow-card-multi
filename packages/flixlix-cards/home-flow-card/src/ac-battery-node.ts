@@ -173,7 +173,7 @@ export const acBatteryLabel = (
     reading: battery.entity ? wire.reading : null,
     ...(lanes ? { lanes } : {}),
     // until the editor brings a word of its own, "Battery" in the user's language
-    name: battery.name ?? translate("editor.battery", language),
+    name: battery.name ?? translate("card.label.ac_battery", language),
     status: statusOf(acBatteryCharge(hass, battery), directionOf(family, wire), language),
     // no actions of its own: a tap opens its charge, or its power, as clickable_entities allows
     actions: { tap_action: undefined },

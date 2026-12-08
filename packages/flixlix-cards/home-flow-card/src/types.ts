@@ -126,6 +126,7 @@ export type HomeFlowEnergyEntities = {
   generator?: string;
   car?: string;
   heat_pump?: string;
+  ac_battery?: NodeEntity;
 };
 
 /** The card's nodes, configured as in Power Flow Card Plus' `entities`. */
@@ -250,7 +251,16 @@ const overPeriod = (config: HomeFlowCardConfig, energy: HomeFlowEnergyEntities) 
     default_view: _defaultView,
     ...options
   } = config;
-  const { grid, solar, battery, home, generator, car, heat_pump: heatPump } = energy;
+  const {
+    grid,
+    solar,
+    battery,
+    home,
+    generator,
+    car,
+    heat_pump: heatPump,
+    ac_battery: ac,
+  } = energy;
   return toFlowConfig({
     ...options,
     mode: "energy",
@@ -264,6 +274,8 @@ const overPeriod = (config: HomeFlowCardConfig, energy: HomeFlowEnergyEntities) 
     generator: generator === undefined ? undefined : { ...config.generator, entity: generator },
     car: car === undefined ? undefined : { ...config.car, entity: car },
     heat_pump: heatPump === undefined ? undefined : { ...config.heat_pump, entity: heatPump },
+    // its power sensors say nothing over a period: an idle track until it has its own
+    ac_battery: config.ac_battery && { ...config.ac_battery, entity: ac },
   });
 };
 

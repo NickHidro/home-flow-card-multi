@@ -1,7 +1,7 @@
 import localize from "@flixlix-cards/shared/i18n";
 import { DEFAULT_VIEWS, type HomeFlowCardConfig, type HomeFlowView, VIEWS } from "../types";
 
-const twoWayEnergy = (node: "grid" | "battery") =>
+const twoWayEnergy = (node: "grid" | "battery" | "ac_battery") =>
   ({
     type: "expandable",
     name: node,
@@ -62,6 +62,7 @@ export const energyEntities = (views: unknown = DEFAULT_VIEWS) => {
           twoWayEnergy("grid"),
           { name: "solar", selector: { entity: {} } },
           twoWayEnergy("battery"),
+          twoWayEnergy("ac_battery"),
           { name: "home", selector: { entity: {} } },
           { name: "generator", selector: { entity: {} } },
           { name: "car", selector: { entity: {} } },

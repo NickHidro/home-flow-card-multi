@@ -7,6 +7,7 @@
     "label": {
       "car": "Coche",
       "heat_pump": "Bomba de calor",
+      "ac_battery": "Batería CA",
       "motorbike": "Motocicleta"
     },
     "view": {
@@ -51,6 +52,7 @@
     "topology_isolated_battery": "Batería aislada (sin batería ↔ red)",
     "base_decimals": "Decimales de base",
     "battery": "Batería",
+    "ac_battery": "Batería acoplada en CA",
     "calculate_flow_rate": "Calcular Tasa de Flujo",
     "circle_animation": "Animación de Círculo",
     "clickable_entities": "Entidades Clicables",

@@ -1,6 +1,5 @@
 import localize from "@flixlix-cards/shared/i18n";
 import { fireEvent } from "@flixlix-cards/shared/ha/common/dom/fire-event";
-import { type ComboEntity } from "@flixlix-cards/shared/types";
 import { defineEditorElements } from "@flixlix-cards/shared/ui-editor/components/define-editor-elements";
 import {
   computeEditorLabel,
@@ -31,13 +30,14 @@ import { advancedSchema, fieldDefaults, generalSchema, nodeSchemas } from "./sch
 
 defineEditorElements();
 
-type Node = keyof HomeFlowNodes | "generator" | "car" | "heat_pump";
+type Node = keyof HomeFlowNodes | "generator" | "car" | "heat_pump" | "ac_battery";
 type Page = Node | "advanced";
 
 const NODE_PAGES: { page: Node; icon: string }[] = [
   { page: "grid", icon: "mdi:transmission-tower" },
   { page: "solar", icon: "mdi:solar-power" },
   { page: "battery", icon: "mdi:battery-high" },
+  { page: "ac_battery", icon: "mdi:home-battery" },
   { page: "generator", icon: "mdi:engine" },
   { page: "home", icon: "mdi:home" },
   { page: "car", icon: "mdi:car-electric" },
@@ -45,7 +45,9 @@ const NODE_PAGES: { page: Node; icon: string }[] = [
 ];
 
 /** The entity ids a node reads: one, or one per direction. */
-const entityIds = (entity: string | ComboEntity | undefined): string[] => {
+const entityIds = (
+  entity: string | { consumption?: string; production?: string } | undefined
+): string[] => {
   if (typeof entity === "string") {
     return entity === "" ? [] : [entity];
   }
@@ -66,6 +68,10 @@ const reading = (hass: HomeAssistant, entityId: string | undefined): string | un
     : stateObj.state;
   return typeof unit === "string" ? `${value} ${unit}` : value;
 };
+
+/** The batteries, whose pages show their charge and its colour thresholds. */
+const hasCharge = (node: Node): node is "battery" | "ac_battery" =>
+  node === "battery" || node === "ac_battery";
 
 const isSeverity = (value: unknown): value is ChargeSeverity =>
   typeof value === "object" && value !== null;
@@ -119,10 +125,9 @@ export class HomeFlowCardEditor extends LitElement implements LovelaceCardEditor
       return this._carPage();
     }
     if (node) {
-      const data =
-        node === "battery"
-          ? { state_of_charge_severity: DEFAULT_STATE_OF_CHARGE_SEVERITY, ...this._config.battery }
-          : this._config[node];
+      const data = hasCharge(node)
+        ? { state_of_charge_severity: DEFAULT_STATE_OF_CHARGE_SEVERITY, ...this._config[node] }
+        : this._config[node];
       return html`
         ${this._header(node)}
         ${this._form(data, nodeSchemas(this._config.mode)[node], (event) => this._nodeChanged(node, event.detail.value))}
@@ -172,7 +177,7 @@ export class HomeFlowCardEditor extends LitElement implements LovelaceCardEditor
 
   /**
    * What a node's menu row shows under its name: its entities with their live readings, and the
-   * battery's state of charge, so a wrong sensor shows without opening the page.
+   * batteries' state of charge, so a wrong sensor shows without opening the page.
    */
   private _summary(page: Node): string {
     const node = this._config?.[page];
@@ -181,8 +186,9 @@ export class HomeFlowCardEditor extends LitElement implements LovelaceCardEditor
       return localize("editor.not_configured");
     }
     const readings = ids.map((id) => reading(this.hass, id)).filter(Boolean);
-    const charge =
-      page === "battery" ? reading(this.hass, this._config?.battery?.state_of_charge) : undefined;
+    const charge = hasCharge(page)
+      ? reading(this.hass, this._config?.[page]?.state_of_charge)
+      : undefined;
     return [ids.join(" / "), ...readings, charge].filter(Boolean).join(" · ");
   }
 
@@ -223,7 +229,7 @@ export class HomeFlowCardEditor extends LitElement implements LovelaceCardEditor
     if (!this._config) {
       return;
     }
-    const value = node === "battery" ? withoutDefaultSeverity(nodeConfig) : nodeConfig;
+    const value = hasCharge(node) ? withoutDefaultSeverity(nodeConfig) : nodeConfig;
     fireEvent(this, "config-changed", { config: { ...this._config, [node]: value } });
   }
 

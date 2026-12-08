@@ -7,6 +7,7 @@
     "label": {
       "car": "Автомобіль",
       "heat_pump": "Тепловий насос",
+      "ac_battery": "AC-акумулятор",
       "motorbike": "Мотоцикл"
     },
     "view": {
@@ -51,6 +52,7 @@
     "topology_isolated_battery": "Ізольована батарея (немає батарея ↔ мережа)",
     "base_decimals": "Десяткові знаки для бази",
     "battery": "Акумулятор",
+    "ac_battery": "Акумулятор із підключенням по AC",
     "calculate_flow_rate": "Розраховувати швидкість потоку",
     "circle_animation": "Анімація кола",
     "clickable_entities": "Клікабельні сутності",

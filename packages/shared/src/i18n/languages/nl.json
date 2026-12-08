@@ -7,6 +7,7 @@
     "label": {
       "car": "Auto",
       "heat_pump": "Warmtepomp",
+      "ac_battery": "AC-batterij",
       "motorbike": "Motorfiets"
     },
     "view": {
@@ -51,6 +52,7 @@
     "topology_isolated_battery": "Geïsoleerde batterij (geen batterij ↔ net)",
     "base_decimals": "Decimalen voor basis",
     "battery": "Batterij",
+    "ac_battery": "AC-gekoppelde batterij",
     "calculate_flow_rate": "Stroomsnelheid Berekenen",
     "circle_animation": "Cirkel Animatie",
     "clickable_entities": "Klikbare Entiteiten",

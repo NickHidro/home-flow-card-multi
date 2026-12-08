@@ -7,6 +7,7 @@
     "label": {
       "car": "Bil",
       "heat_pump": "Värmepump",
+      "ac_battery": "AC-batteri",
       "motorbike": "Motorcykel"
     },
     "view": {
@@ -51,6 +52,7 @@
     "topology_isolated_battery": "Isolerat batteri (inget batteri ↔ nät)",
     "base_decimals": "Decimaler för bas",
     "battery": "Batteri",
+    "ac_battery": "AC-kopplat batteri",
     "calculate_flow_rate": "Beräkna flöde",
     "circle_animation": "Cirkelanimation",
     "clickable_entities": "Klickbara entiteter",

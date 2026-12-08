@@ -7,7 +7,12 @@ import {
   acBatteryReading,
   homeAcBattery,
 } from "./ac-battery-node";
-import { type FlowConfig, type HouseAcBattery } from "./types";
+import {
+  type FlowConfig,
+  type HomeFlowCardConfig,
+  type HouseAcBattery,
+  toFlowViews,
+} from "./types";
 
 /** States as Home Assistant holds them, each with its unit. */
 const hass = (states: Record<string, [state: string, unit?: string]>): HomeAssistant => {
@@ -174,10 +179,35 @@ describe("AC-coupled battery label", () => {
       { state_of_charge: "sensor.foxess_soc" },
       "en"
     );
-    expect(label).toMatchObject({ reading: null, name: "Battery" });
+    expect(label).toMatchObject({ reading: null, name: "AC battery" });
   });
 
   test("not configured, it has no label", () => {
     expect(acBatteryLabel(soc, "power", [wire(0, true)], undefined, "en")).toBeUndefined();
+  });
+});
+
+const foxess: HouseAcBattery = {
+  name: "FoxESS",
+  entity: { consumption: "sensor.foxess_discharge", production: "sensor.foxess_charge" },
+  state_of_charge: "sensor.foxess_soc",
+};
+
+/** The FoxESS as a period view gets it, with the selector's energy sensors besides the solar. */
+const periodOf = (energy: Record<string, unknown>) =>
+  toFlowViews({
+    type: "custom:home-flow-card",
+    ac_battery: foxess,
+    energy_entities: { solar: "sensor.solar_energy", ...energy },
+  } as HomeFlowCardConfig)?.period.ac_battery;
+
+describe("an AC-coupled battery over a period", () => {
+  test("reads its energy sensors, keeping its name and charge", () => {
+    const energy = { consumption: "sensor.foxess_out_kwh", production: "sensor.foxess_in_kwh" };
+    expect(periodOf({ ac_battery: energy })).toEqual({ ...foxess, entity: energy });
+  });
+
+  test("without them it stays drawn, idle, instead of reading its power as energy", () => {
+    expect(periodOf({})).toEqual({ ...foxess, entity: undefined });
   });
 });
