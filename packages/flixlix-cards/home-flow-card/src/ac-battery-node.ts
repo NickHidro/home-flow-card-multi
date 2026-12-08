@@ -143,10 +143,11 @@ const directionOf = (family: UnitFamily, wire: HouseWire) => {
 /** Its state of charge and direction, as the main battery's status line shows them. */
 const statusOf = (
   charge: number | null,
+  decimals: number,
   direction: ReturnType<typeof directionOf>,
   language: string
 ): LabelStatus | undefined => {
-  const figure = charge === null ? undefined : { value: charge, decimals: 0, suffix: " %" };
+  const figure = charge === null ? undefined : { value: charge, decimals, suffix: " %" };
   const word = direction ? translate(`card.battery.${direction}`, language) : "";
   return figure || direction ? { figure, direction, word } : undefined;
 };
@@ -174,7 +175,12 @@ export const acBatteryLabel = (
     ...(lanes ? { lanes } : {}),
     // until the editor brings a word of its own, "Battery" in the user's language
     name: battery.name ?? translate("card.label.ac_battery", language),
-    status: statusOf(acBatteryCharge(hass, battery), directionOf(family, wire), language),
+    status: statusOf(
+      acBatteryCharge(hass, battery),
+      battery.state_of_charge_decimals ?? 0,
+      directionOf(family, wire),
+      language
+    ),
     // no actions of its own: a tap opens its charge, or its power, as clickable_entities allows
     actions: { tap_action: undefined },
     entity: battery.state_of_charge ?? acBatteryEntities(battery)[0],

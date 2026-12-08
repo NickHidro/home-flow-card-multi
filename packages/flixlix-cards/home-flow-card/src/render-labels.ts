@@ -1,6 +1,7 @@
 import { type ScaledReading } from "@flixlix-cards/shared/card-state";
 import { type EntityActions } from "@flixlix-cards/shared/utils/entity-actions";
 import { formatNumber } from "@flixlix-cards/shared/utils/format-number";
+import { digitsOf, fractionDigits } from "./label-room";
 import { type HomeAssistant, numberFormatToLocale } from "custom-card-helpers";
 import { html, nothing, svg } from "lit";
 import { type Box, type Extent } from "./extent";
@@ -131,12 +132,12 @@ const numberHtml = (
         class="number"
         style=${style}
         data-value=${value}
-        .format=${{ maximumFractionDigits: decimals }}
+        .format=${{ maximumFractionDigits: fractionDigits(decimals) }}
         .numberSuffix=${suffix}
         .locales=${context.locale ? numberFormatToLocale(context.locale) : undefined}
       ></number-flow>`
     : html`<span class="number" style=${style}
-        >${formatNumber(value, context.locale)}${suffix}</span
+        >${formatNumber(value, context.locale, digitsOf(decimals))}${suffix}</span
       >`;
 
 /**

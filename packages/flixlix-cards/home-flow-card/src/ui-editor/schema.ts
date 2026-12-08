@@ -4,9 +4,7 @@ import {
   customColorsSchema,
   getEntitySeparatedSelectionSchema,
 } from "@flixlix-cards/shared/ui-editor/schema/_schema-base";
-import { defaultValues } from "@flixlix-cards/shared/utils/get-default-config";
 import {
-  DEFAULT_STATE_OF_CHARGE_SEVERITY,
   HEAT_PUMP_STATUSES,
   type HomeFlowCardConfig,
   type HomeFlowMode,
@@ -20,13 +18,18 @@ const decimals = { number: { mode: "box", min: 0, max: 5, step: 1 } };
 const seconds = { number: { mode: "box", min: 0, step: 0.05, unit_of_measurement: "s" } };
 
 /** What the sensors read: W live, Wh over a period. */
-const baseUnit = (mode: HomeFlowMode | undefined) => (mode === "energy" ? "Wh" : "W");
+export const baseUnit = (mode: HomeFlowMode | undefined) => (mode === "energy" ? "Wh" : "W");
 const amount = (mode: HomeFlowMode | undefined) => ({
   number: { mode: "box", min: 0, step: 1, unit_of_measurement: baseUnit(mode) },
 });
 
 const entity = { name: "entity", selector: { entity: {} } } as const;
 const name = { name: "name", selector: { text: {} } } as const;
+/** A charge sensor, and how many decimals its percentage shows. */
+const charge = [
+  { name: "state_of_charge", selector: { entity: {} } },
+  { name: "state_of_charge_decimals", selector: decimals },
+] as const;
 const actions = {
   type: "expandable",
   title: localize("editor.action"),
@@ -115,7 +118,7 @@ const acBatteryFields = (mode: HomeFlowMode | undefined) =>
   [
     entity,
     getEntitySeparatedSelectionSchema(),
-    { name: "state_of_charge", selector: { entity: {} } },
+    ...charge,
     name,
     severity,
     more(
@@ -190,7 +193,7 @@ export const nodeSchemas = (mode: HomeFlowMode | undefined) => ({
     ),
   ],
   generator: [entity, name],
-  car: [entity, { name: "state_of_charge", selector: { entity: {} } }, name],
+  car: [entity, ...charge, name],
   heat_pump: heatPumpFields,
   ac_battery: acBatteryFields(mode),
   home: homeFields,
@@ -308,35 +311,3 @@ const numberFormat = (mode: HomeFlowMode | undefined) =>
 /** Everything but the title and the nodes, grouped by what it changes. */
 export const advancedSchema = (mode: HomeFlowMode | undefined) =>
   [appearance(mode), animation(mode), numberFormat(mode), interaction] as const;
-
-/** Over a period, an empty expected range has the pulses share out what was supplied. */
-const expectedValueDefaults = (mode: HomeFlowMode | undefined) =>
-  mode === "energy"
-    ? {
-        min_expected_value: localize("editor.relative_to_total"),
-        max_expected_value: localize("editor.relative_to_total"),
-      }
-    : {
-        min_expected_value: `${defaultValues.minExpectedPower} W`,
-        max_expected_value: `${defaultValues.maxExpectedPower} W`,
-      };
-
-/** What an empty field falls back to, shown under it. */
-export const fieldDefaults = (mode: HomeFlowMode | undefined): Record<string, string> => ({
-  min_flow_rate: `${defaultValues.minFlowRate} s`,
-  max_flow_rate: `${defaultValues.maxFlowRate} s`,
-  ...expectedValueDefaults(mode),
-  base_decimals: String(defaultValues.baseDecimals),
-  kilo_decimals: String(defaultValues.kiloDecimals),
-  kilo_threshold: `${defaultValues.kiloThreshold} ${baseUnit(mode)}`,
-  mega_decimals: "2",
-  mega_threshold: `${defaultValues.megaThreshold} ${baseUnit(mode)}`,
-  red: `${DEFAULT_STATE_OF_CHARGE_SEVERITY.red} %`,
-  yellow: `${DEFAULT_STATE_OF_CHARGE_SEVERITY.yellow} %`,
-  state_alert: "on",
-  wire_width: "1×",
-  two_way_value_size: "1×",
-  state_of_charge_position: localize("editor.state_of_charge_position_below_value"),
-  status: localize("editor.heat_pump_status_state"),
-  mode: localize("editor.mode_power"),
-});

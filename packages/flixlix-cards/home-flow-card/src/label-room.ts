@@ -20,6 +20,16 @@ const SAFETY = 1.06;
 
 type Locale = HomeAssistant["locale"] | undefined;
 
+/** Decimals as a number can be formatted with: a whole number from 0 to 20, as Intl takes. */
+export const fractionDigits = (decimals: number) =>
+  Math.min(Math.max(Math.round(decimals) || 0, 0), 20);
+
+/**
+ * Up to `decimals` decimals, as number-flow shows a number with `maximumFractionDigits`, so plain
+ * text and the rolling number read alike.
+ */
+export const digitsOf = (decimals: number) => ({ minimum: 0, maximum: fractionDigits(decimals) });
+
 const valueWidth = (
   reading: ScaledReading | null,
   size: number,
@@ -29,7 +39,7 @@ const valueWidth = (
   if (reading === null) {
     return text("—", size, 700);
   }
-  const number = formatNumber(reading.value, locale);
+  const number = formatNumber(reading.value, locale, digitsOf(reading.decimals));
   const unit = size * UNIT_SHARE;
   return (
     text(number, size, 700) +
@@ -59,8 +69,8 @@ const valueLineWidth = (
   );
 };
 
-const figureText = ({ value, suffix }: Figure, locale: Locale) =>
-  `${formatNumber(value, locale)}${suffix}`;
+const figureText = ({ value, decimals, suffix }: Figure, locale: Locale) =>
+  `${formatNumber(value, locale, digitsOf(decimals))}${suffix}`;
 
 /** The status line's spans, as `statusHtml` lays them out: the direction's is always there. */
 const statusWidth = ({ status }: Label, text: TextWidth, locale: Locale) => {

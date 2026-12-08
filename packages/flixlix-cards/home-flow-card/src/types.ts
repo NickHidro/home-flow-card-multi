@@ -51,6 +51,8 @@ export type HouseCar = {
   name?: string;
   /** Its battery's state of charge, in %. */
   state_of_charge?: string;
+  /** Decimals its state of charge shows; 0 by default. */
+  state_of_charge_decimals?: number;
   /** Shown only while all of these hold, as in a card's visibility tab; always shown without. */
   visibility?: Condition[];
   /**
@@ -76,6 +78,8 @@ export type HouseAcBattery = {
   decimals?: number;
   /** In %. */
   state_of_charge?: string;
+  /** Decimals its state of charge shows; 0 by default. */
+  state_of_charge_decimals?: number;
   state_of_charge_severity?: ChargeSeverity;
 };
 

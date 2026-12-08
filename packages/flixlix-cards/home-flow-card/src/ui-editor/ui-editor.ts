@@ -26,7 +26,8 @@ import {
 import { carConditionKeys, carConditionsAsYaml, carConditionsHtml } from "./car-conditions";
 import { withGenericOptions } from "../generic-options";
 import { fromViewFields, withViewFields } from "./energy-schema";
-import { advancedSchema, fieldDefaults, generalSchema, nodeSchemas } from "./schema";
+import { fieldDefaults } from "./field-defaults";
+import { advancedSchema, generalSchema, nodeSchemas } from "./schema";
 
 defineEditorElements();
 

@@ -47,7 +47,13 @@ export type Label = {
 
 /** The configured car's name, entity and state of charge, which the card state does not carry. */
 export type CarConfig =
-  | { name?: string; entity: string; charge: number | null; idle: boolean }
+  | {
+      name?: string;
+      entity: string;
+      charge: number | null;
+      idle: boolean;
+      state_of_charge_decimals?: number;
+    }
   | undefined;
 
 /**
@@ -185,7 +191,7 @@ const idleCarLabel = (car: NonNullable<CarConfig>, language: string): Label | un
     ? undefined
     : {
         ...carLabelOf(car, language),
-        reading: { value: car.charge, unit: "%", decimals: 0 },
+        reading: { value: car.charge, unit: "%", decimals: car.state_of_charge_decimals ?? 0 },
       };
 
 /** The car's power, with its state of charge under it. */
@@ -206,7 +212,14 @@ const carLabel = (
       status:
         car.charge === null
           ? undefined
-          : { figure: { value: car.charge, decimals: 0, suffix: " %" }, word: "" },
+          : {
+              figure: {
+                value: car.charge,
+                decimals: car.state_of_charge_decimals ?? 0,
+                suffix: " %",
+              },
+              word: "",
+            },
     }
   );
 };

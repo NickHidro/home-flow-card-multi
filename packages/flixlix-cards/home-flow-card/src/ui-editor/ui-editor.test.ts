@@ -315,7 +315,13 @@ describe("editor", () => {
       ?.dispatchEvent(new CustomEvent("go-back"));
     await editor.updateComplete;
     await open("car");
-    expect(fields()).toEqual(["entity", "state_of_charge", "name", "visibility"]);
+    expect(fields()).toEqual([
+      "entity",
+      "state_of_charge",
+      "state_of_charge_decimals",
+      "name",
+      "visibility",
+    ]);
     editor.remove();
   });
 
@@ -384,7 +390,14 @@ describe("editor", () => {
     const { editor, open, fields, change, changes } = await mountEditor();
     await open("car");
 
-    expect(fields()).toEqual(["entity", "state_of_charge", "name", "visibility", "idle"]);
+    expect(fields()).toEqual([
+      "entity",
+      "state_of_charge",
+      "state_of_charge_decimals",
+      "name",
+      "visibility",
+      "idle",
+    ]);
     change({ entity: "sensor.car_power", state_of_charge: "sensor.car_soc" });
     expect(changes).toEqual([
       {
@@ -430,6 +443,7 @@ describe("editor", () => {
       "entity",
       "entity",
       "state_of_charge",
+      "state_of_charge_decimals",
       "name",
       "state_of_charge_severity",
       "(group)",
@@ -493,7 +507,7 @@ describe("editor", () => {
       ...(editor.shadowRoot?.querySelectorAll("ha-card-conditions-editor") ?? []),
     ];
 
-    expect(fields()).toEqual(["entity", "state_of_charge", "name"]);
+    expect(fields()).toEqual(["entity", "state_of_charge", "state_of_charge_decimals", "name"]);
     expect(Reflect.get(idle ?? {}, "conditions")).toEqual([home]);
 
     visibility?.dispatchEvent(new CustomEvent("value-changed", { detail: { value: [home] } }));
