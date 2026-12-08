@@ -68,6 +68,11 @@ export type CardStateInput = {
   width: number;
   /** Dots are not animated while the page is hidden. */
   pageHidden?: boolean;
+  /**
+   * A second battery the home's balance counts with the main one, such as an AC-coupled battery
+   * only the house card draws: what ran into it and out of it. The battery node leaves it out.
+   */
+  extraBattery?: { into: number | null; outOf: number | null };
 };
 
 export type FlowName =

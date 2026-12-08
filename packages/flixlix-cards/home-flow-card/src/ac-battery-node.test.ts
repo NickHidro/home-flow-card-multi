@@ -1,8 +1,13 @@
 import { energyReader, type HouseWire, wattsReader } from "@flixlix-cards/shared/card-state";
 import { type HomeAssistant } from "custom-card-helpers";
 import { describe, expect, test } from "vite-plus/test";
-import { acBatteryEntities, acBatteryLabel, acBatteryReading } from "./ac-battery-node";
-import { type HouseAcBattery } from "./types";
+import {
+  acBatteryEntities,
+  acBatteryLabel,
+  acBatteryReading,
+  homeAcBattery,
+} from "./ac-battery-node";
+import { type FlowConfig, type HouseAcBattery } from "./types";
 
 /** States as Home Assistant holds them, each with its unit. */
 const hass = (states: Record<string, [state: string, unit?: string]>): HomeAssistant => {
@@ -32,6 +37,10 @@ const pair: HouseAcBattery = {
 
 const live = (states: HomeAssistant, battery: HouseAcBattery | undefined) =>
   acBatteryReading(battery, wattsReader(states), "power");
+
+/** A card config with only what the AC-coupled battery reads. */
+const card = (mode: "power" | "energy") =>
+  ({ mode, entities: {}, ac_battery: { entity: "sensor.foxess_net" } }) as unknown as FlowConfig;
 
 describe("AC-coupled battery reading", () => {
   test("a pair reads production as charge and consumption as discharge, kW in W", () => {
@@ -83,6 +92,18 @@ describe("AC-coupled battery reading", () => {
       outOf: null,
     });
     expect(live(hass({}), undefined)).toBeUndefined();
+  });
+
+  test("the home's balance reads it by the card's mode", () => {
+    const states = hass({ "sensor.foxess_net": ["-500", "W"] });
+    expect(homeAcBattery(card("power"), wattsReader(states))).toMatchObject({
+      into: 500,
+      outOf: 0,
+    });
+    expect(homeAcBattery(card("energy"), wattsReader(states))).toMatchObject({
+      into: 0,
+      outOf: 500,
+    });
   });
 
   test("the card redraws when its power or its charge changes", () => {

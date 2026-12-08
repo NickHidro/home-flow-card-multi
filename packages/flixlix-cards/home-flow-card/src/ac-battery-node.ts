@@ -16,7 +16,7 @@ import {
 import { type HomeAssistant } from "custom-card-helpers";
 import { type Label, type LabelStatus } from "./labels";
 import { type BatteryLook } from "./scene";
-import { DEFAULT_STATE_OF_CHARGE_SEVERITY, type HouseAcBattery } from "./types";
+import { DEFAULT_STATE_OF_CHARGE_SEVERITY, type FlowConfig, type HouseAcBattery } from "./types";
 
 /** The entities the AC-coupled battery reads, so the card redraws when they change. */
 export const acBatteryEntities = (battery: HouseAcBattery | undefined): string[] => {
@@ -127,6 +127,10 @@ export const acBatteryReading = (
     decimals: battery.decimals,
   };
 };
+
+/** The card's AC-coupled battery as its card state counts it in the home's balance. */
+export const homeAcBattery = (config: FlowConfig, read: EntityReader) =>
+  acBatteryReading(config.ac_battery, read, config.mode === "energy" ? "energy" : "power");
 
 /** What it is doing now; over an energy period it may have done both. */
 const directionOf = (family: UnitFamily, wire: HouseWire) => {

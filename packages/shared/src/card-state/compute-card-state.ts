@@ -1,10 +1,11 @@
 import { translate } from "@flixlix-cards/shared/i18n";
+import { type Topology } from "@flixlix-cards/shared/types";
 import { auxiliaryConnection, computeFlows } from "./flows";
 import { formatter } from "./format";
 import { computeHomeRing } from "./home-ring";
 import { auxiliaryNode, individualNodes, placeIndividuals } from "./individuals";
 import { batteryNode, gridNode, homeNode, nonFossilNode, solarNode } from "./nodes";
-import { hasEntity, type Normalized, normalize } from "./normalize";
+import { hasEntity, type Normalized, type NodeTotals, normalize } from "./normalize";
 import { solve } from "./solve";
 import { computeCssVars } from "./styles";
 import { type CardState, type CardStateInput, type Flow } from "./types";
@@ -30,6 +31,20 @@ const opticalShift = (hubCircles: number, homeCircles: number): number => {
   return circles === 0 ? 0 : (0.5 - homeCircles / circles) * OPTICAL_SHIFT_STRENGTH;
 };
 
+/** The totals with a second battery counted in the main battery's, both ways. */
+const withExtraBattery = (
+  totals: NodeTotals,
+  extra: NonNullable<CardStateInput["extraBattery"]>
+): NodeTotals => ({
+  ...totals,
+  batteryCharge: totals.batteryCharge + Math.max(extra.into ?? 0, 0),
+  batteryDischarge: totals.batteryDischarge + Math.max(extra.outOf ?? 0, 0),
+});
+
+/** What the home consumes, and from which source, counts a second battery as part of the first. */
+const homeFlows = (input: CardStateInput, totals: NodeTotals, topology: Topology) =>
+  input.extraBattery ? solve(withExtraBattery(totals, input.extraBattery), topology) : undefined;
+
 const HIDDEN_FLOW: Flow = { value: 0, durationSeconds: 0, visible: false, lineClass: "" };
 
 /** Everything a flow card renders, derived from its config and readings. */
@@ -42,6 +57,10 @@ export function computeCardState(input: CardStateInput): CardState {
   const normalized = normalize(input, readings);
   const topology = activeTopology(input, normalized);
   const balance = { ...normalized, topology, flows: solve(normalized.totals, topology) };
+  const home = {
+    ...balance,
+    flows: homeFlows(input, normalized.totals, topology) ?? balance.flows,
+  };
   const context = { input, readings, balance, format };
   const nodes = {
     grid: gridNode(context),
@@ -65,7 +84,7 @@ export function computeCardState(input: CardStateInput): CardState {
   }));
   const placement = placeIndividuals(input, devices);
   const visible = placement.visible.map((device) => device.node);
-  const homeRing = computeHomeRing(input, balance, individuals, format);
+  const homeRing = computeHomeRing(input, home, individuals, format);
   const animate = !config.disable_dots && !input.pageHidden;
   const { leftTop, leftBottom, rightTop, rightBottom } = placement.slots;
   const showBottomRow = nodes.battery.has || auxiliary.has || !!leftBottom || !!rightBottom;
@@ -82,9 +101,9 @@ export function computeCardState(input: CardStateInput): CardState {
     individualSlots: placement.slots,
     homeRing,
     homeBalance: {
-      balanced: balance.flows.home,
+      balanced: home.flows.home,
       measured: balance.totals.measuredHome,
-      unaccounted: balance.flows.unaccounted,
+      unaccounted: home.flows.unaccounted,
     },
     flows,
     animate,

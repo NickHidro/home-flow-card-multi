@@ -34,7 +34,7 @@ import {
 import { carEntities, carScene, type CarStatus, carStatus, houseConditions } from "./car-node";
 import { drawHouse } from "./draw-house";
 import { withDefaults } from "./flow-defaults";
-import { acBatteryEntities } from "./ac-battery-node";
+import { acBatteryEntities, homeAcBattery } from "./ac-battery-node";
 import { heatPumpEntities } from "./heat-pump-node";
 import { liveHouse } from "./live-house";
 import { stageHtml } from "./render-stage";
@@ -196,6 +196,8 @@ export class HomeFlowCard extends LitElement {
       conditionContext: this._conditions.context,
       width: this._width.width,
       pageHidden: this._pageHidden,
+      // the home counts an AC-coupled battery with the main one, in its figure and its colour
+      extraBattery: homeAcBattery(this._config, this._read),
     });
     this.toggleAttribute("dark", isDarkMode(this.hass));
     this._carStatus = this._carStatusNow();

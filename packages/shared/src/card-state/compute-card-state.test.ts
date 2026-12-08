@@ -557,6 +557,45 @@ describe("home ring", () => {
   });
 });
 
+describe("an extra battery in the home's balance", () => {
+  const evening = readings({ solar: { total: 800 }, battery: { fromBattery: 1800 } });
+
+  test("its discharge feeds the home beside the main battery's", () => {
+    const state = ready(compute({ readings: evening, extraBattery: { into: 0, outOf: 1200 } }));
+    expect(state.homeBalance.balanced).toBe(3800);
+    expect(state.homeRing.largestSource).toBe("battery");
+  });
+
+  test("its charge comes out of what the home would otherwise have had", () => {
+    const noon = readings({ solar: { total: 6000 }, grid: { toGrid: 1000 } });
+    const state = ready(compute({ readings: noon, extraBattery: { into: 1500, outOf: 0 } }));
+    expect(state.homeBalance.balanced).toBe(3500);
+    expect(state.homeRing.largestSource).toBe("solar");
+  });
+
+  test("it makes the battery the home's largest source when it supplies most", () => {
+    const grid = readings({ grid: { fromGrid: 1000 } });
+    expect(ready(compute({ readings: grid })).homeRing.largestSource).toBe("grid");
+    const state = ready(compute({ readings: grid, extraBattery: { into: 0, outOf: 2000 } }));
+    expect(state.homeRing.largestSource).toBe("battery");
+    expect(state.homeBalance.balanced).toBe(3000);
+  });
+
+  test("the main battery's own node leaves it out", () => {
+    const state = ready(compute({ readings: evening, extraBattery: { into: 0, outOf: 1200 } }));
+    expect(state.nodes.battery.state.fromBattery).toBe(1800);
+  });
+
+  test("unavailable, it changes nothing", () => {
+    const without = ready(compute({ readings: evening }));
+    const unknown = ready(
+      compute({ readings: evening, extraBattery: { into: null, outOf: null } })
+    );
+    expect(unknown.homeBalance).toEqual(without.homeBalance);
+    expect(unknown.homeRing).toEqual(without.homeRing);
+  });
+});
+
 describe("flow durations", () => {
   test.each([
     { fromGrid: 0, seconds: 6 },
