@@ -15,6 +15,19 @@ const LINE_HEIGHT = 13;
 const LABEL_INDENT = 10;
 /** Rough width of a second value on a label's value line, with its separator. */
 const ASIDE_WIDTH = 50;
+/**
+ * Beside an AC-coupled battery, rough width of a plain label: one value, as wide as "10.5 kW", and
+ * its name, with no status line or second value. The scene needs less room for it and draws
+ * larger. A long name widens it at NAME_CHARACTER a character; the value's live digits do not, so
+ * the card keeps its size as the numbers change.
+ */
+const PLAIN_LABEL_WIDTH = 62;
+const NAME_CHARACTER = 5.6;
+
+const baseWidth = (lines: number, aside: boolean, layout: SceneLayout, name = "") =>
+  layout.acBattery && lines === 0 && !aside
+    ? Math.max(PLAIN_LABEL_WIDTH, name.length * NAME_CHARACTER)
+    : LABEL_WIDTH;
 
 export type LabelContext = {
   layout: SceneLayout;
@@ -39,15 +52,17 @@ export const includeLabel = (
     valueSize = 1,
     scale = 1,
     layout,
-  }: { aside?: boolean; valueSize?: number; scale?: number; layout: SceneLayout }
+    name,
+  }: { aside?: boolean; valueSize?: number; scale?: number; layout: SceneLayout; name?: string }
 ) => {
   const anchor = labelAnchor(node, layout);
   const [x, y] = project(anchor.at);
   const end = y + anchor.leader;
   const height = (LABEL_HEIGHT + lines * LINE_HEIGHT) * scale;
   extent.include([x, end + Math.sign(anchor.leader) * height], 4);
-  const valueWidth = (LABEL_WIDTH + (aside ? ASIDE_WIDTH : 0)) * valueSize;
-  const width = Math.max(LABEL_WIDTH, valueWidth) * scale;
+  const base = baseWidth(lines, aside, layout, name);
+  const valueWidth = (base + (aside ? ASIDE_WIDTH : 0)) * valueSize;
+  const width = Math.max(base, valueWidth) * scale;
   // a label starts LABEL_INDENT left of its leader, as its CSS moves it, or ends LABEL_INDENT
   // right of it when it hangs left; the house's centring leaves room for that on a wide card, but
   // not on a narrow one
@@ -69,6 +84,7 @@ export const includeLabelOf = (extent: Extent, label: Label, scale: number, layo
     valueSize: label.valueSize,
     scale,
     layout,
+    name: label.name,
   });
 
 /** The line from what a label measures up or down to the label. */

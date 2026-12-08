@@ -10,7 +10,7 @@ import {
   roundedPath,
   type SceneLayout,
 } from "./scene";
-import { houseWireRoute } from "./ac-scene";
+import { AC_GRID_FADE_FROM, houseWireRoute } from "./ac-scene";
 
 /** How round a wire's bends are, in screen units. */
 const BEND_RADIUS = 4;
@@ -45,17 +45,17 @@ const route = (wire: HouseWire, layout: SceneLayout, wireScale: number) => {
 const fadeOf = (wire: HouseWire) => (wire.node === "grid" ? "url(#house-grid-cable)" : nothing);
 
 /**
- * The mask that fades the grid cable out: opaque up to GRID_FADE_FROM, transparent where it
- * leaves the card.
+ * The mask that fades the grid cable out: opaque up to GRID_FADE_FROM (AC_GRID_FADE_FROM beside an
+ * AC-coupled battery), transparent where it leaves the card.
  */
-export const gridFade = (box: Box) => {
+export const gridFade = (box: Box, layout: SceneLayout) => {
   const [startX, startY] = project(GRID_CABLE_START);
   const [stepX, stepY] = project([
     GRID_CABLE_START[0] + 1,
     GRID_CABLE_START[1],
     GRID_CABLE_START[2],
   ]);
-  const [fromX, fromY] = project(GRID_FADE_FROM);
+  const [fromX, fromY] = project(layout.acBattery ? AC_GRID_FADE_FROM : GRID_FADE_FROM);
   const [dx, dy] = [stepX - startX, stepY - startY];
   const toEdge = Math.min((box.x + box.width - startX) / dx, (box.y + box.height - startY) / dy);
   const [toX, toY] = [startX + dx * toEdge, startY + dy * toEdge];

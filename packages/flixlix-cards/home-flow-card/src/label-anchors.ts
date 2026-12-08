@@ -1,5 +1,5 @@
 import { type HouseNode } from "@flixlix-cards/shared/card-state";
-import { AC_LABEL_AT, HUB_Y } from "./ac-scene";
+import { AC_GRID_LABEL_X, AC_LABEL_AT, HUB_Y } from "./ac-scene";
 import { CAR_LABEL_AT } from "./car-paths";
 import { back } from "./outlet-back";
 import { type Point, project } from "./geometry";
@@ -64,9 +64,18 @@ const heatPumpAnchor = (layout: SceneLayout): LabelAnchor => {
 /** Under the grid cable, clear of the generator's label above it. */
 const GRID_UNDER_CABLE: LabelAnchor = { at: LABEL_ANCHORS.grid.at, leader: 24, side: "left" };
 
-/** An anchor on the grid cable follows it when the inverter moves for an AC-coupled battery. */
-const onCable = (anchor: LabelAnchor, layout: SceneLayout): LabelAnchor =>
-  layout.acBattery ? { ...anchor, at: [anchor.at[0], HUB_Y, anchor.at[2]] } : anchor;
+/**
+ * An anchor on the grid cable follows it when the inverter moves for an AC-coupled battery. The
+ * grid's own label then comes in closer to the house; under the cable it stays clear of the
+ * generator's label, which keeps its place.
+ */
+const onCable = (anchor: LabelAnchor, layout: SceneLayout): LabelAnchor => {
+  if (!layout.acBattery) {
+    return anchor;
+  }
+  const x = anchor === LABEL_ANCHORS.grid ? AC_GRID_LABEL_X : anchor.at[0];
+  return { ...anchor, at: [x, HUB_Y, anchor.at[2]] };
+};
 
 /** With an AC-coupled battery the outlet's side of the house moves back along the wall. */
 const besideStack = (anchor: LabelAnchor, layout: SceneLayout): LabelAnchor =>

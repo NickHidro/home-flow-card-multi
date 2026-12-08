@@ -7,6 +7,7 @@ import {
   FRONT,
   GENERATOR_X,
   GENERATOR_Y,
+  GRID_FADE_FROM,
   INVERTER,
   INVERTER_Y,
   LENGTH,
@@ -142,6 +143,13 @@ const WALL_BATTERY_END = WIRE_ROUTES.battery[0]?.[1] ?? 2.6;
 const HUB_SHIFT = (WALL_BATTERY_END + AC_STACK.y0) / 2 - INVERTER_Y;
 export const HUB = { ...INVERTER, y0: INVERTER.y0 + HUB_SHIFT, y1: INVERTER.y1 + HUB_SHIFT };
 export const HUB_Y = INVERTER_Y + HUB_SHIFT;
+
+/**
+ * The grid's label points at its cable closer to the house than without an AC-coupled battery, so
+ * the scene needs less room right of the gable and draws larger; the cable fades out just past it.
+ */
+export const AC_GRID_LABEL_X = 17.5;
+export const AC_GRID_FADE_FROM: Point = [AC_GRID_LABEL_X + 1.5, GRID_FADE_FROM[1] + HUB_SHIFT, 0];
 const HUB_Z = (HUB.z0 + HUB.z1) / 2;
 
 const shiftPoint = ([x, y, z]: Point): Point => [x, y + HUB_SHIFT, z];

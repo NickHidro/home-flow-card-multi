@@ -37,7 +37,7 @@ export const stageHtml = ({
           role="img"
           aria-label=${labels.map((label) => label.name).join(", ")}
         >
-          ${gridFade(box)} ${scene(scaleOfWires)} ${leaders}
+          ${gridFade(box, layout)} ${scene(scaleOfWires)} ${leaders}
         </svg>
         ${labelsHtml(labels, box, { ...context, layout })} ${selector}
       </div>
