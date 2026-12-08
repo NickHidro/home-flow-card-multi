@@ -148,6 +148,7 @@
     "state_of_charge_unit_white_space": "Tomt mellemrum",
     "state_type": "Tilstande",
     "subtract_individual": "Fratræk individuel",
+    "subtract_devices": "Fratræk bil og varmepumpe",
     "sum_total": "Sum sol og sekundær",
     "sum_total_individual": "Sum enhed og sekundær",
     "tap_action": "Tryk-handling",

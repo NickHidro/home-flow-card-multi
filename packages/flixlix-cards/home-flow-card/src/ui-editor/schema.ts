@@ -146,6 +146,8 @@ const heatPumpFields = [
 const homeFields = [
   entity,
   name,
+  // the car and the heat pump are this card's individual devices
+  { name: "subtract_individual", translation_key: "subtract_devices", selector: { boolean: {} } },
   more(
     [
       { name: "override_state", selector: { boolean: {} } },

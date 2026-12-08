@@ -148,6 +148,7 @@
     "state_of_charge_unit_white_space": "Mellanrum före enhet",
     "state_type": "Statustyp",
     "subtract_individual": "Individuell avräkning",
+    "subtract_devices": "Dra av bil och värmepump",
     "sum_total": "Summera sol och sekundär",
     "sum_total_individual": "Summera enhet och sekundär",
     "tap_action": "Tryckåtgärd",

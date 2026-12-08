@@ -9,6 +9,7 @@ import { type CarScene } from "./car-node";
 import { Extent } from "./extent";
 import { genericPosition } from "./generic-options";
 import { heatPumpScene } from "./heat-pump-node";
+import { homeWithoutAppliances } from "./home-net";
 import { type HeatPumpConfig, houseLabels, type Label } from "./labels";
 import { labelRoomFor } from "./label-room";
 import { AC_PADDING, includeLabel, includeLabelOf, leaderSvg } from "./render-labels";
@@ -60,7 +61,8 @@ const labelsOf = (
     batteryOptions(config).position,
     heatPump
   );
-  const labels = acBattery ? [...house, acBattery] : house;
+  const all = acBattery ? [...house, acBattery] : house;
+  const labels = homeWithoutAppliances(all, wires, config, cardState.family);
   for (const label of labels) {
     if (label.lanes) {
       label.valueSize = config.two_way_value_size;

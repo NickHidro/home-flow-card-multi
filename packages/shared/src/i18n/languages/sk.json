@@ -148,6 +148,7 @@
     "state_of_charge_unit_white_space": "Biela plocha",
     "state_type": "Typ stavu",
     "subtract_individual": "Odčítať individuálne",
+    "subtract_devices": "Odčítať auto a tepelné čerpadlo",
     "sum_total": "Sčítať solárne a sekundárne",
     "sum_total_individual": "Sčítať zariadenie a sekundárne",
     "tap_action": "Akcia po klepnutí",

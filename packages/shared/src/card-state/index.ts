@@ -18,7 +18,7 @@ export {
   type HouseWire,
   houseWires,
 } from "./house-wires";
-export { type ScaledReading } from "./format";
+export { type ScaledReading, scaledReading } from "./format";
 export { energyReader, energyReadings } from "./readings/energy";
 export { powerReadings, wattsReader } from "./readings/power";
 export type * from "./types";

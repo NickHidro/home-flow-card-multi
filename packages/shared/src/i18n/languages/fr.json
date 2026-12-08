@@ -148,6 +148,7 @@
     "state_of_charge_unit_white_space": "Espace blanc de l'unité",
     "state_type": "Type d'état",
     "subtract_individual": "Soustraire l'individuel",
+    "subtract_devices": "Soustraire la voiture et la pompe à chaleur",
     "sum_total": "Somme solaire et secondaire",
     "sum_total_individual": "Somme appareil et secondaire",
     "tap_action": "Action de tap",

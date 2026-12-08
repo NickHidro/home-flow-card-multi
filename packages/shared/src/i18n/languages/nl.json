@@ -148,6 +148,7 @@
     "state_of_charge_unit_white_space": "Spaties",
     "state_type": "Type Toestand",
     "subtract_individual": "Individueel Aftrekken",
+    "subtract_devices": "Auto en warmtepomp aftrekken",
     "sum_total": "Som van zon en secundair",
     "sum_total_individual": "Som van apparaat en secundair",
     "tap_action": "Tik Actie",

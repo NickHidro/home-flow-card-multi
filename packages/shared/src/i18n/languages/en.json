@@ -148,6 +148,7 @@
     "state_of_charge_unit_white_space": "White Space",
     "state_type": "Type of State",
     "subtract_individual": "Subtract Individual",
+    "subtract_devices": "Subtract car and heat pump",
     "sum_total": "Sum solar and secondary",
     "sum_total_individual": "Sum device and secondary",
     "tap_action": "Tap Action",

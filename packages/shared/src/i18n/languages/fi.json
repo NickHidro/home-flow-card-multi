@@ -148,6 +148,7 @@
     "state_of_charge_unit_white_space": "Välilyönti",
     "state_type": "Tilan tyyppi",
     "subtract_individual": "Vähennä yksittäinen",
+    "subtract_devices": "Vähennä auto ja lämpöpumppu",
     "sum_total": "Summaa aurinko ja toissijainen",
     "sum_total_individual": "Summaa laite ja toissijainen",
     "tap_action": "Napauta toimintoa",

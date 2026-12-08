@@ -148,6 +148,7 @@
     "state_of_charge_unit_white_space": "Spazio Bianco",
     "state_type": "Tipo di Stato",
     "subtract_individual": "Sottrai Individualmente",
+    "subtract_devices": "Sottrai auto e pompa di calore",
     "sum_total": "Somma solare e secondaria",
     "sum_total_individual": "Somma dispositivo e secondaria",
     "tap_action": "Azione al tocco",

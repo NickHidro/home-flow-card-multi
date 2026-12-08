@@ -148,6 +148,7 @@
     "state_of_charge_unit_white_space": "Espaçamento",
     "state_type": "Tipo de Estado",
     "subtract_individual": "Subtrair Individualmente",
+    "subtract_devices": "Subtrair carro e bomba de calor",
     "sum_total": "Somar solar e secundário",
     "sum_total_individual": "Somar dispositivo e secundário",
     "tap_action": "Ação de Toque",

@@ -148,6 +148,7 @@
     "state_of_charge_unit_white_space": "Espai en Blanc",
     "state_type": "Tipus d'Estat",
     "subtract_individual": "Resta Individuals",
+    "subtract_devices": "Resta el cotxe i la bomba de calor",
     "sum_total": "Suma solar i secundària",
     "sum_total_individual": "Suma dispositiu i secundari",
     "tap_action": "Acció al Tocar",
