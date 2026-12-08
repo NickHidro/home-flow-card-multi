@@ -13,6 +13,7 @@ import {
   houseWireRoute,
 } from "./ac-scene";
 import {
+  DRAW_ORDER,
   type Face,
   fixtures,
   INVERTER,
@@ -179,6 +180,10 @@ describe("house scene", () => {
   });
 });
 
+/** A layer's place in the drawing order. */
+const layerAt = (layer: (typeof DRAW_ORDER)[number]) =>
+  DRAW_ORDER.findIndex((entry) => JSON.stringify(entry) === JSON.stringify(layer));
+
 describe("an AC-coupled battery", () => {
   const look = { icon: mdiBatteryLow, soc: 0.6 };
 
@@ -229,8 +234,8 @@ describe("an AC-coupled battery", () => {
 
   test("every wire then ends at the moved inverter, the stack's level into its side", () => {
     const layout = { car: true, acBattery: true };
-    const nodes = ["solar", "battery", "home", "grid", "generator"] as const;
-    const ends = [...nodes.map((node) => houseWireRoute(node, layout).at(-1)), AC_ROUTE.at(-1)];
+    const nodes = ["solar", "battery", "ac_battery", "home", "grid", "generator"] as const;
+    const ends = nodes.map((node) => houseWireRoute(node, layout).at(-1));
     for (const end of ends) {
       const [, y, z] = end ?? [0, 0, 0];
       expect(y).toBeGreaterThanOrEqual(HUB.y0);
@@ -240,6 +245,12 @@ describe("an AC-coupled battery", () => {
     }
     expect(AC_ROUTE[0]?.[1]).toBe(AC_STACK.y0);
     expect(AC_ROUTE[0]?.[2]).toBe(AC_ROUTE.at(-1)?.[2]);
+  });
+
+  test("its wire is drawn over the inverter it runs onto and under its own stack", () => {
+    expect(houseWireRoute("ac_battery", { car: true, acBattery: true })).toEqual(AC_ROUTE);
+    expect(layerAt({ wire: "ac_battery" })).toBeGreaterThan(layerAt({ part: "inverter" }));
+    expect(layerAt({ wire: "ac_battery" })).toBeLessThan(layerAt({ part: "ac_battery" }));
   });
 
   test("the grid's label follows its cable", () => {

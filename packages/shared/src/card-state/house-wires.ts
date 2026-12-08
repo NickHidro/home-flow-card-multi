@@ -4,7 +4,15 @@ import { type ScaledReading, scaledReading } from "./format";
 import { HOME_SOURCE_COLORS } from "./styles";
 import { type ReadyCardState, type UnitFamily } from "./types";
 
-export type HouseNode = "solar" | "battery" | "grid" | "generator" | "home" | "car" | "heat_pump";
+export type HouseNode =
+  | "solar"
+  | "battery"
+  | "ac_battery"
+  | "grid"
+  | "generator"
+  | "home"
+  | "car"
+  | "heat_pump";
 
 /**
  * An electric car charging from the home, in W, or in Wh over the period on an energy card:
@@ -23,10 +31,22 @@ export type HeatPumpReading = {
   decimals?: number;
 };
 
+/**
+ * A second battery on an inverter of its own, AC-coupled to the home's: what ran into it (charge)
+ * and out of it (discharge), in W, or in Wh over the period on an energy card.
+ */
+export type AcBatteryReading = {
+  into: number | null;
+  outOf: number | null;
+  unit_of_measurement?: string;
+  decimals?: number;
+};
+
 /** What the card draws beyond the shared nodes, each read as the nodes are. */
 export type HouseFixtures = {
   car?: CarReading;
   heatPump?: HeatPumpReading;
+  acBattery?: AcBatteryReading;
   /**
    * The generator's energy over the period, on an energy card: it feeds the inverter beside the
    * grid whenever it ran. Live, the generator stands in for the grid during an outage instead.
@@ -80,7 +100,7 @@ type Wire = Pick<HouseWire, "node" | "power" | "intoInverter" | "color" | "lane"
  */
 const twoWayWires = (
   family: UnitFamily,
-  node: "grid" | "battery",
+  node: "grid" | "battery" | "ac_battery",
   { outOf, into }: { outOf: number | null; into: number | null },
   colors: { outOf: string; into: string }
 ): Wire[] => {
@@ -115,6 +135,12 @@ const batteryWires = ({ family, nodes }: ReadyCardState): Wire[] =>
         { outOf: nodes.battery.state.fromBattery, into: nodes.battery.state.toBattery },
         { outOf: BATTERY_OUT, into: BATTERY_IN }
       )
+    : [];
+
+/** Drawn like the battery: its wire runs between its own stack and the inverter. */
+const acBatteryWires = ({ family }: ReadyCardState, acBattery: AcBatteryReading | undefined) =>
+  acBattery
+    ? twoWayWires(family, "ac_battery", acBattery, { outOf: BATTERY_OUT, into: BATTERY_IN })
     : [];
 
 /** During an outage the grid cable is dead: what the grid's totals hold then is the generator's. */
@@ -223,13 +249,13 @@ const intensity = (
 };
 
 /**
- * The wires of the nodes the card shows, in drawing order: solar, battery, grid, generator, home,
- * then the car and the heat pump when there are.
+ * The wires of the nodes the card shows, in drawing order: solar, battery, the AC-coupled battery
+ * when there is one, grid, generator, home, then the car and the heat pump when there are.
  */
 export const houseWires = (
   config: FlowCardPlusConfig,
   state: ReadyCardState,
-  { car, heatPump, generator }: HouseFixtures = {}
+  { car, heatPump, acBattery, generator }: HouseFixtures = {}
 ): HouseWire[] => {
   const { entities } = config;
   const entityOf: Record<
@@ -238,6 +264,7 @@ export const houseWires = (
   > = {
     solar: entities.solar,
     battery: entities.battery,
+    ac_battery: acBattery,
     grid: entities.grid,
     generator: undefined,
     home: entities.home,
@@ -247,6 +274,7 @@ export const houseWires = (
   const wires = [
     solarWire(state),
     ...batteryWires(state),
+    ...acBatteryWires(state, acBattery),
     ...gridWires(state),
     generatorWire(config, state, generator),
     homeWire(state, periodGenerator(state, generator)),

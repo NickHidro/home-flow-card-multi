@@ -154,6 +154,18 @@ test("a wide card gives the house the room its labels stop taking", async () => 
   }
 });
 
+/** An AC-coupled battery read as the FoxESS is: a charge and a discharge sensor in kW. */
+const AC_BATTERY = {
+  name: "FoxESS",
+  entity: { consumption: "sensor.ac_battery_discharge", production: "sensor.ac_battery_charge" },
+  state_of_charge: "sensor.ac_battery_soc",
+};
+
+const acPower = (charge: string, discharge: string) => ({
+  "sensor.ac_battery_charge": sensor(charge, { unit: "kW" }),
+  "sensor.ac_battery_discharge": sensor(discharge, { unit: "kW" }),
+});
+
 test("an AC-coupled battery standing on the ground left of the inverter", async () => {
   const card = await mountHouse(
     {
@@ -162,12 +174,13 @@ test("an AC-coupled battery standing on the ground left of the inverter", async 
       "sensor.grid": "-900",
       "sensor.battery_soc": sensor("55", { unit: "%" }),
       "sensor.ac_battery_soc": sensor("72", { unit: "%" }),
+      ...acPower("1.5", "0"),
       "sensor.car_power": sensor("7.4", { unit: "kW" }),
       "sensor.car_soc": sensor("64", { unit: "%" }),
     },
     {
       car: { entity: "sensor.car_power", state_of_charge: "sensor.car_soc" },
-      ac_battery: { state_of_charge: "sensor.ac_battery_soc" },
+      ac_battery: AC_BATTERY,
     }
   );
   await expect.element(card).toMatchScreenshot("ac-battery");
@@ -180,9 +193,10 @@ test("an AC-coupled battery without a car", async () => {
       "sensor.battery": "1800",
       "sensor.grid": "0",
       "sensor.battery_soc": sensor("22", { unit: "%" }),
-      "sensor.ac_battery_soc": sensor("12", { unit: "%" }),
+      "sensor.ac_battery_soc": sensor("64", { unit: "%" }),
+      ...acPower("0", "1.2"),
     },
-    { ac_battery: { state_of_charge: "sensor.ac_battery_soc" } }
+    { ac_battery: AC_BATTERY }
   );
   await expect.element(card).toMatchScreenshot("ac-battery-evening");
 });
@@ -197,12 +211,13 @@ test("an AC-coupled battery on a wide card", async () => {
         "sensor.grid": "-900",
         "sensor.battery_soc": sensor("55", { unit: "%" }),
         "sensor.ac_battery_soc": sensor("72", { unit: "%" }),
+        ...acPower("1.5", "0"),
         "sensor.car_power": sensor("7.4", { unit: "kW" }),
         "sensor.car_soc": sensor("64", { unit: "%" }),
       },
       {
         car: { entity: "sensor.car_power", state_of_charge: "sensor.car_soc" },
-        ac_battery: { state_of_charge: "sensor.ac_battery_soc" },
+        ac_battery: AC_BATTERY,
       },
       1000
     );

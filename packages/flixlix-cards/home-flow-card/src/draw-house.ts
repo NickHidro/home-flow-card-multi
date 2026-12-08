@@ -9,10 +9,10 @@ import { type CarScene } from "./car-node";
 import { Extent } from "./extent";
 import { genericPosition } from "./generic-options";
 import { heatPumpScene } from "./heat-pump-node";
-import { type HeatPumpConfig, houseLabels } from "./labels";
+import { type HeatPumpConfig, houseLabels, type Label } from "./labels";
 import { includeLabel, includeLabelOf, leaderSvg } from "./render-labels";
 import { houseScene, includeCar } from "./render-scene";
-import { acBatteryLook } from "./ac-battery-node";
+import { acBatteryLabel, acBatteryLook, acBatteryReading } from "./ac-battery-node";
 import { HOUSE_SPAN, project, type SceneLayout } from "./scene";
 import { DEFAULT_STATE_OF_CHARGE_SEVERITY, type FlowConfig } from "./types";
 
@@ -43,9 +43,10 @@ const labelsOf = (
   wires: HouseWire[],
   language: string,
   car: CarScene,
-  heatPump: HeatPumpConfig
+  heatPump: HeatPumpConfig,
+  acBattery: Label | undefined
 ) => {
-  const labels = houseLabels(
+  const house = houseLabels(
     cardState,
     wires,
     config.generator,
@@ -55,6 +56,7 @@ const labelsOf = (
     batteryOptions(config).position,
     heatPump
   );
+  const labels = acBattery ? [...house, acBattery] : house;
   for (const label of labels) {
     if (label.lanes) {
       label.valueSize = config.two_way_value_size;
@@ -86,9 +88,11 @@ export const drawHouse = (
   const wires = houseWires(config, cardState, {
     car: car.reading,
     heatPump: heatPump.reading,
+    acBattery: acBatteryReading(config.ac_battery, read, cardState.family),
     generator: hasGenerator(config) ? read(config.generator?.entity) : undefined,
   });
-  const labels = labelsOf(config, cardState, wires, language, car, heatPump.label);
+  const acLabel = acBatteryLabel(hass, cardState.family, wires, config.ac_battery, language);
+  const labels = labelsOf(config, cardState, wires, language, car, heatPump.label, acLabel);
   const extent = new Extent();
   const reserveGenerator = hasGenerator(config);
   const scene = houseScene({

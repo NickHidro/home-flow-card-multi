@@ -288,7 +288,7 @@ const GENERATOR_WIRE_Y = INVERTER.y0 + 0.1;
  * the grid from below. A wire ends on the surface of a fixture it lies in front of and runs into
  * one it passes behind; `DRAW_ORDER` stacks them to match.
  */
-export const WIRE_ROUTES: Record<Exclude<HouseNode, "heat_pump">, Point[]> = {
+export const WIRE_ROUTES: Record<Exclude<HouseNode, "heat_pump" | "ac_battery">, Point[]> = {
   // from the panels along the roof, parallel to its ridge, then down the gable: one bend
   solar: [
     onRoof(PANELS.x1 - 0.4, INVERTER_Y),
@@ -342,26 +342,29 @@ const heatPumpRoute = (layout: SceneLayout): Point[] => {
   ];
 };
 
-/** A node's wire from the node to the inverter, or to the outlet for the car and the heat pump. */
-export const wireRoute = (node: HouseNode, layout: SceneLayout): Point[] =>
-  node === "heat_pump" ? heatPumpRoute(layout) : WIRE_ROUTES[node];
+/**
+ * A node's wire from the node to the inverter, or to the outlet for the car and the heat pump.
+ * The AC-coupled battery's is routed with its stack, in ac-scene.
+ */
+export const wireRoute = (node: HouseNode, layout: SceneLayout): Point[] => {
+  if (node === "heat_pump") {
+    return heatPumpRoute(layout);
+  }
+  return node === "ac_battery" ? [] : WIRE_ROUTES[node];
+};
 
 /**
  * Wires and fixtures from back to front, over the walls and roof. Each wire sits over the fixtures
  * it lies in front of and under those it runs into, as in 3D.
  */
-export const DRAW_ORDER: readonly (
-  | { wire: HouseNode }
-  | { part: SceneGroup["node"] }
-  | { link: "ac_battery" }
-)[] = [
+export const DRAW_ORDER: readonly ({ wire: HouseNode } | { part: SceneGroup["node"] })[] = [
   { wire: "grid" }, // up into the inverter from below
   { wire: "generator" }, // beside the grid cable, out from under the generator
   { part: "generator" },
   { part: "battery" },
   { wire: "battery" }, // from the battery's visible side into the inverter's back
   { part: "inverter" },
-  { link: "ac_battery" }, // out of the cabinet's hidden end onto the inverter's visible side
+  { wire: "ac_battery" }, // out of the stack's hidden end onto the inverter's visible side
   { part: "ac_battery" },
   { wire: "heat_pump" }, // out of the heat pump's side into the outlet's
   { part: "heat_pump" },

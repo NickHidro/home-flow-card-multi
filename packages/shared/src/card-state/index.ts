@@ -13,6 +13,7 @@ export {
   type CarReading,
   type HeatPumpReading,
   type HouseFixtures,
+  type AcBatteryReading,
   type HouseNode,
   type HouseWire,
   houseWires,

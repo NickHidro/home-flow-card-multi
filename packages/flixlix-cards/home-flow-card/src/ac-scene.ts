@@ -37,6 +37,8 @@ export const AC_STACK = {
   control: 0.68,
 } as const;
 const BODY_Z = AC_STACK.feet;
+/** Its label hangs from low on its front, in the middle. */
+export const AC_LABEL_AT: Point = [AC_STACK.x1 + 0.01, (AC_STACK.y0 + AC_STACK.y1) / 2, 0.3];
 export const AC_STACK_TOP = BODY_Z + AC_STACK.modules * AC_STACK.module + AC_STACK.control;
 const FRONT_X = AC_STACK.x1 + 0.01;
 const SEAM = 0.025;
@@ -183,6 +185,7 @@ const GENERATOR_WIRE_Y = HUB.y0 + 0.1;
  * stack, round the front corner and down into the outlet's top.
  */
 const HUB_ROUTES: Partial<Record<HouseNode, Point[]>> = {
+  ac_battery: AC_ROUTE,
   solar: [onRoof(PANELS.x1 - 0.4, SOLAR_Y), onRoof(ON_GABLE, SOLAR_Y), [ON_GABLE, SOLAR_Y, HUB.z1]],
   battery: [
     [ON_GABLE, WALL_BATTERY_END, HUB_Z],

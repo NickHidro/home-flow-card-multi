@@ -12,7 +12,7 @@ import { outlinePath } from "./car-outline";
 import { CAR_BOX, CAR_OUTLINES, CAR_SHADOW } from "./car-paths";
 import { type Extent } from "./extent";
 import { wiresSvg } from "./render-wires";
-import { AC_ROUTE, acFixtures, centreHub } from "./ac-scene";
+import { acFixtures, centreHub } from "./ac-scene";
 import {
   DRAW_ORDER,
   faceTransform,
@@ -21,7 +21,6 @@ import {
   panelSeams,
   type Point,
   project,
-  roundedPath,
   type SceneGroup,
   type SceneLayout,
   SHADOW,
@@ -94,7 +93,7 @@ export type SceneInput = {
   /** A car at home: charging or feeding the home, or parked and faded. */
   car?: "active" | "idle";
   layout: SceneLayout;
-  /** An AC-coupled battery with its own inverter: how its stack looks. */
+  /** An AC-coupled battery: how its stack looks. Its wire is among `wires`. */
   acBattery?: BatteryLook;
 };
 
@@ -215,18 +214,14 @@ export const houseScene = ({
     ${car === undefined ? nothing : svg`<polygon points=${points(CAR_SHADOW)} fill="var(--house-shadow)" filter="url(#house-car-blur)" opacity="0.9"></polygon>`}
     ${groupSvg(houseShell())}
     ${DRAW_ORDER.map((layer) =>
-      "link" in layer
-        ? acBattery
-          ? svg`<path class="track ${layer.link}" d=${roundedPath(AC_ROUTE.map(project), 4)}></path>`
-          : nothing
-        : "wire" in layer
-          ? wiresSvg(
-              wires.filter((wire) => wire.node === layer.wire),
-              cardState.animate,
-              layout,
-              wireScale
-            )
-          : parts.filter((part) => part.node === layer.part).map(groupSvg)
+      "wire" in layer
+        ? wiresSvg(
+            wires.filter((wire) => wire.node === layer.wire),
+            cardState.animate,
+            layout,
+            wireScale
+          )
+        : parts.filter((part) => part.node === layer.part).map(groupSvg)
     )}
     ${car === undefined ? nothing : carSvg(car)}
   `;

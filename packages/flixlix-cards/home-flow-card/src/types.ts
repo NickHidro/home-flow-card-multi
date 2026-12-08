@@ -60,20 +60,29 @@ export type HouseCar = {
   idle?: Condition[];
 };
 
-/**
- * What the heat pump's label shows under its power, read from its climate entity: what it is
- * doing (`state`), its current temperature, or its current and target temperature.
- */
-/** An AC-coupled battery, such as a FoxESS beside a SolarEdge. */
+/** An AC-coupled battery, such as a FoxESS beside a SolarEdge, on an inverter of its own. */
 export type HouseAcBattery = {
   name?: string;
-  /** One signed sensor, or a consumption/production pair. Read from stage 3. */
+  /**
+   * Its power, in W (Wh on an energy card): one sensor, positive while it discharges, or a pair,
+   * `consumption` what it discharges and `production` what it charges, as the battery reads them.
+   */
   entity?: string | { consumption?: string; production?: string };
+  /** Swaps a single sensor's sign: positive while it charges. */
+  invert_state?: boolean;
+  /** Power below this reads as none, in W (Wh on an energy card), as the other nodes'. */
+  display_zero_tolerance?: number;
+  unit_of_measurement?: string;
+  decimals?: number;
   /** In %. */
   state_of_charge?: string;
   state_of_charge_severity?: ChargeSeverity;
 };
 
+/**
+ * What the heat pump's label shows under its power, read from its climate entity: what it is
+ * doing (`state`), its current temperature, or its current and target temperature.
+ */
 export type HeatPumpStatus = "state" | "temperature" | "temperature_and_target";
 
 export const HEAT_PUMP_STATUSES: readonly HeatPumpStatus[] = [
@@ -183,8 +192,8 @@ type CardOptions = CardKeys<PowerFlowCardPlusConfig> & {
   /** Draws a heat pump on the front wall, wired to the home's outlet. */
   heat_pump?: HouseHeatPump;
   /**
-   * Draws a second, AC-coupled battery standing on the ground left of the inverter. Stage 2 draws
-   * only its cabinet and charge; its power, wire and label come in stage 3.
+   * A second, AC-coupled battery standing on the ground left of the inverter, wired to it, with a
+   * label of its own.
    */
   ac_battery?: HouseAcBattery;
 };

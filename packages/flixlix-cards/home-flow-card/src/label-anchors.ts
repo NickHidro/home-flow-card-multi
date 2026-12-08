@@ -1,5 +1,5 @@
 import { type HouseNode } from "@flixlix-cards/shared/card-state";
-import { HUB_Y } from "./ac-scene";
+import { AC_LABEL_AT, HUB_Y } from "./ac-scene";
 import { CAR_LABEL_AT } from "./car-paths";
 import { type Point, project } from "./geometry";
 import {
@@ -37,6 +37,8 @@ export const LABEL_ANCHORS: Record<Exclude<LabelledNode, "heat_pump">, LabelAnch
   grid: { at: [GRID_LABEL_X, INVERTER_Y, 0], leader: -32 },
   // above the generator, right of the battery and below its label
   generator: { at: [GENERATOR_X, GENERATOR_Y, GENERATOR.height], leader: -22 },
+  // down from the AC-coupled battery's front, between the home's label and the grid cable
+  ac_battery: { at: AC_LABEL_AT, leader: 36 },
   // down from the car's tail, left of the home's label
   car: { at: CAR_LABEL_AT, leader: 24 },
 };

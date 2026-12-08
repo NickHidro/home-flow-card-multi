@@ -105,6 +105,12 @@ const summary = (cardConfig: FlowCardPlusConfig, power: Power) =>
     color,
   }));
 
+/** The AC-coupled battery's wires, beside the other nodes'. */
+const acWires = (power: Power, into: number | null, outOf: number | null) =>
+  wiresFor(allNodes, power, { acBattery: { into, outOf } }).filter(
+    (wire) => wire.node === "ac_battery"
+  );
+
 describe("house wires", () => {
   test("live power runs one way at a time: the grid's wire carries what it nets", () => {
     expect(summary(allNodes, { fromGrid: 1200, toGrid: 800 }).filter(isGrid)).toEqual([
@@ -188,6 +194,55 @@ describe("house wires", () => {
         intoInverter: false,
       });
     }
+  });
+
+  describe("with an AC-coupled battery", () => {
+    test("discharging, it feeds the inverter in the battery's discharge colour", () => {
+      expect(acWires({ fromGrid: 100 }, 0, 1800)).toEqual([
+        expect.objectContaining({
+          power: 1800,
+          intoInverter: true,
+          color: "var(--energy-battery-out-color)",
+          reading: expect.objectContaining({ value: 1.8, unit: "kW" }),
+        }),
+      ]);
+    });
+
+    test("charging, it draws from the inverter in the battery's charge colour", () => {
+      expect(acWires({ solar: 5000 }, 2400, 0)).toEqual([
+        expect.objectContaining({
+          power: 2400,
+          intoInverter: false,
+          color: "var(--energy-battery-in-color)",
+        }),
+      ]);
+    });
+
+    test("over a period that ran both ways, it gets a lane per direction", () => {
+      expect(acWires({ fromGrid: 100, family: "energy" }, 3000, 2000)).toMatchObject([
+        { power: 2000, intoInverter: true, lane: -1 },
+        { power: 3000, intoInverter: false, lane: 1 },
+      ]);
+    });
+
+    test("unavailable, it is an idle wire, so its track is still drawn", () => {
+      expect(acWires({ fromGrid: 100 }, null, null)).toMatchObject([{ power: 0 }]);
+    });
+
+    test("its wire comes right after the main battery's", () => {
+      const nodes = wiresFor(
+        allNodes,
+        { fromGrid: 100 },
+        { acBattery: { into: 0, outOf: 500 } }
+      ).map((wire) => wire.node);
+      expect(nodes.indexOf("ac_battery")).toBe(nodes.indexOf("battery") + 1);
+    });
+
+    test("without one there is no wire for it", () => {
+      expect(wiresFor(allNodes, { fromGrid: 100 }).some((wire) => wire.node === "ac_battery")).toBe(
+        false
+      );
+    });
   });
 
   test("an evening on the battery: production and discharge run into the inverter, home out of it", () => {
