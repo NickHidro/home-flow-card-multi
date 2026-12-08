@@ -183,8 +183,8 @@ type CardOptions = CardKeys<PowerFlowCardPlusConfig> & {
   /** Draws a heat pump on the front wall, wired to the home's outlet. */
   heat_pump?: HouseHeatPump;
   /**
-   * Draws a second, AC-coupled battery with its own inverter beside the main one. Stage 2 draws
-   * only its geometry and charge; its power, wires and label come in stage 3.
+   * Draws a second, AC-coupled battery standing on the ground left of the inverter. Stage 2 draws
+   * only its cabinet and charge; its power, wire and label come in stage 3.
    */
   ac_battery?: HouseAcBattery;
 };

@@ -12,7 +12,7 @@ import { outlinePath } from "./car-outline";
 import { CAR_BOX, CAR_OUTLINES, CAR_SHADOW } from "./car-paths";
 import { type Extent } from "./extent";
 import { wiresSvg } from "./render-wires";
-import { AC_ROUTES, acFixtures } from "./ac-scene";
+import { AC_ROUTE, acFixtures } from "./ac-scene";
 import {
   DRAW_ORDER,
   faceTransform,
@@ -217,7 +217,7 @@ export const houseScene = ({
     ${DRAW_ORDER.map((layer) =>
       "link" in layer
         ? acBattery
-          ? svg`<path class="track ac-${layer.link}" d=${roundedPath(AC_ROUTES[layer.link].map(project), 4)}></path>`
+          ? svg`<path class="track ${layer.link}" d=${roundedPath(AC_ROUTE.map(project), 4)}></path>`
           : nothing
         : "wire" in layer
           ? wiresSvg(

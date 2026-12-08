@@ -15,7 +15,7 @@ export {
 
 /** A part of the house, one group per node so each can be clicked on its own. */
 export type SceneGroup = {
-  node: HouseNode | "inverter" | "outlet" | "ac_inverter" | "ac_battery";
+  node: HouseNode | "inverter" | "outlet" | "ac_battery";
   shapes: Shape[];
 };
 
@@ -156,7 +156,7 @@ const socFill = (top: number, level: ChargeLevel | undefined): Face =>
 /** Where every wire meets, on the gable wall. */
 export const INVERTER = { y0: 4.5, y1: 5.6, z0: 2.3, z1: 3.4 } as const;
 export const INVERTER_Y = (INVERTER.y0 + INVERTER.y1) / 2;
-export const INVERTER_Z = (INVERTER.z0 + INVERTER.z1) / 2;
+const INVERTER_Z = (INVERTER.z0 + INVERTER.z1) / 2;
 
 const inverter = (): Shape[] => [
   ...box(
@@ -197,7 +197,7 @@ const generator = (): Shape[] => [
  */
 export type SceneLayout = {
   car: boolean;
-  /** An AC-coupled battery takes the gable left of the inverter, so the home wire goes over it. */
+  /** An AC-coupled battery stands on the gable left of the inverter; the home wire goes over it. */
   acBattery?: boolean;
   /**
    * An energy card's generator runs beside the grid rather than in its place, so their labels
@@ -350,23 +350,18 @@ export const wireRoute = (node: HouseNode, layout: SceneLayout): Point[] =>
  * Wires and fixtures from back to front, over the walls and roof. Each wire sits over the fixtures
  * it lies in front of and under those it runs into, as in 3D.
  */
-/** The AC-coupled battery's AC wire between the inverters, and its DC wire from its stack. */
-export type AcLink = "ac" | "dc";
-
 export const DRAW_ORDER: readonly (
   | { wire: HouseNode }
   | { part: SceneGroup["node"] }
-  | { link: AcLink }
+  | { link: "ac_battery" }
 )[] = [
   { wire: "grid" }, // up into the inverter from below
   { wire: "generator" }, // beside the grid cable, out from under the generator
   { part: "generator" },
   { part: "battery" },
   { wire: "battery" }, // from the battery's visible side into the inverter's back
+  { link: "ac_battery" }, // out of the cabinet's hidden end, into the inverter's bottom
   { part: "inverter" },
-  { link: "ac" }, // onto the inverter's visible side, out of the second one's hidden back
-  { link: "dc" }, // up from behind the stack into the second inverter's bottom
-  { part: "ac_inverter" },
   { part: "ac_battery" },
   { wire: "heat_pump" }, // out of the heat pump's side into the outlet's
   { part: "heat_pump" },

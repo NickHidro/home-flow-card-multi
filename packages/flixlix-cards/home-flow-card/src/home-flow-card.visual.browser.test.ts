@@ -154,7 +154,7 @@ test("a wide card gives the house the room its labels stop taking", async () => 
   }
 });
 
-test("an AC-coupled battery beside the main inverter, on the ground below its own", async () => {
+test("an AC-coupled battery standing on the ground left of the inverter", async () => {
   const card = await mountHouse(
     {
       "sensor.solar": "6200",
@@ -185,4 +185,29 @@ test("an AC-coupled battery without a car", async () => {
     { ac_battery: { state_of_charge: "sensor.ac_battery_soc" } }
   );
   await expect.element(card).toMatchScreenshot("ac-battery-evening");
+});
+
+test("an AC-coupled battery on a wide card", async () => {
+  await page.viewport(1040, 900);
+  try {
+    const card = await mountHouse(
+      {
+        "sensor.solar": "6200",
+        "sensor.battery": "-2500",
+        "sensor.grid": "-900",
+        "sensor.battery_soc": sensor("55", { unit: "%" }),
+        "sensor.ac_battery_soc": sensor("72", { unit: "%" }),
+        "sensor.car_power": sensor("7.4", { unit: "kW" }),
+        "sensor.car_soc": sensor("64", { unit: "%" }),
+      },
+      {
+        car: { entity: "sensor.car_power", state_of_charge: "sensor.car_soc" },
+        ac_battery: { state_of_charge: "sensor.ac_battery_soc" },
+      },
+      1000
+    );
+    await expect.element(card).toMatchScreenshot("ac-battery-wide");
+  } finally {
+    await page.viewport(500, 700);
+  }
 });

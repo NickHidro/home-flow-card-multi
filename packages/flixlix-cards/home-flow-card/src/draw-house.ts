@@ -98,7 +98,7 @@ export const drawHouse = (
     reserveGenerator,
     car: car.look,
     layout,
-    acBattery: layout.acBattery ? acBatteryLook(hass, config.ac_battery) : undefined,
+    acBattery: config.ac_battery ? acBatteryLook(hass, config.ac_battery) : undefined,
   });
   scene.include(extent);
   // the car keeps its room while it is away, so the house does not jump as it comes and goes

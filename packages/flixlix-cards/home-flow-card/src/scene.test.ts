@@ -2,8 +2,8 @@ import { type ChargeLevel } from "@flixlix-cards/shared/utils/severity";
 import { mdiBatteryLow } from "@mdi/js";
 import { describe, expect, test } from "vite-plus/test";
 import {
-  AC_INVERTER,
-  AC_ROUTES,
+  AC_ROUTE,
+  AC_STACK,
   AC_STACK_TOP,
   acFixtures,
   HOME_OVER_Z,
@@ -178,37 +178,47 @@ describe("house scene", () => {
 
 describe("an AC-coupled battery", () => {
   const look = { icon: mdiBatteryLow, soc: 0.6 };
-  const home = houseWireRoute("home", { car: true, acBattery: true });
 
-  test("is its own inverter and stack, never part of the house's fixtures", () => {
+  test("is its own cabinet, never part of the house's fixtures", () => {
     expect(nodesOf(fixtures({ solar: true }))).not.toContain("ac_battery");
-    expect(nodesOf(acFixtures(look))).toEqual(["ac_inverter", "ac_battery"]);
+    expect(nodesOf(acFixtures(look))).toEqual(["ac_battery"]);
+  });
+
+  test("stands on the ground, as tall as the inverter's top", () => {
+    const faces = acFixtures(look)
+      .flatMap((group) => group.shapes)
+      .filter((shape) => shape.kind === "face");
+    const zs = faces.flatMap((shape) => shape.points.map(([, , z]) => z));
+    expect(Math.min(...zs)).toBe(0);
+    expect(AC_STACK_TOP).toBeGreaterThan(INVERTER.z0);
+    expect(AC_STACK_TOP).toBeLessThanOrEqual(INVERTER.z1);
   });
 
   test("leaves the home wire where it was without one", () => {
     expect(houseWireRoute("home", { car: true })).toBe(WIRE_ROUTES.home);
   });
 
-  test("the home wire runs over its inverter, from the inverter's top to the outlet's", () => {
-    const [x, y, z] = home.at(-1) ?? [0, 0, 0];
-    expect(x).toBeCloseTo(11.07);
-    expect(y).toBeGreaterThan(INVERTER.y0);
-    expect(y).toBeLessThan(INVERTER.y1);
-    expect(z).toBe(INVERTER.z1);
-    // across the second inverter's width it stays above it
-    const over = home.filter(([, py]) => py >= AC_INVERTER.y0 && py <= AC_INVERTER.y1);
-    for (const [, , pz] of over) {
-      expect(pz).toBe(HOME_OVER_Z);
-    }
-    expect(HOME_OVER_Z).toBeGreaterThan(AC_INVERTER.z1);
-    // into the outlet's top, which is 3.35 up the front wall
+  test("the home wire goes over it, from the inverter's top into the outlet's", () => {
+    const home = houseWireRoute("home", { car: true, acBattery: true });
+    // the run along the gable that spans the battery stays level, above it
+    const across = home.findIndex(
+      ([, y], i) => y >= AC_STACK.y1 && (home[i + 1]?.[1] ?? Infinity) <= AC_STACK.y0
+    );
+    expect(across).toBeGreaterThanOrEqual(0);
+    expect(home[across]?.[2]).toBe(HOME_OVER_Z);
+    expect(home[across + 1]?.[2]).toBe(HOME_OVER_Z);
+    expect(HOME_OVER_Z).toBeGreaterThan(AC_STACK_TOP + 0.5);
+    expect(home.at(-1)?.[2]).toBe(INVERTER.z1);
     expect(home[0]?.[2]).toBeCloseTo(3.35);
   });
 
-  test("its AC wire joins the two inverters and its DC wire rises from the stack", () => {
-    expect(AC_ROUTES.ac.at(-1)?.[1]).toBe(INVERTER.y1);
-    expect(AC_ROUTES.ac[0]?.[1]).toBe(AC_INVERTER.y0);
-    expect(AC_ROUTES.dc[0]?.[2]).toBeLessThan(AC_STACK_TOP);
-    expect(AC_ROUTES.dc.at(-1)?.[2]).toBe(AC_INVERTER.z0);
+  test("its wire runs from beside the cabinet into the inverter's bottom", () => {
+    const [x, y, z] = AC_ROUTE.at(-1) ?? [0, 0, 0];
+    expect(x).toBeCloseTo(11.07);
+    expect(y).toBeGreaterThan(INVERTER.y0);
+    expect(y).toBeLessThan(INVERTER.y1);
+    expect(z).toBe(INVERTER.z0);
+    expect(AC_ROUTE[0]?.[1]).toBe(AC_STACK.y0);
+    expect(AC_ROUTE[0]?.[2]).toBeLessThan(AC_STACK_TOP);
   });
 });
