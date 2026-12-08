@@ -53,7 +53,16 @@ export const includeLabel = (
     scale = 1,
     layout,
     name,
-  }: { aside?: boolean; valueSize?: number; scale?: number; layout: SceneLayout; name?: string }
+    measured,
+  }: {
+    aside?: boolean;
+    valueSize?: number;
+    scale?: number;
+    layout: SceneLayout;
+    name?: string;
+    /** The label's measured width in label units, in place of the rough one. */
+    measured?: number;
+  }
 ) => {
   const anchor = labelAnchor(node, layout);
   const [x, y] = project(anchor.at);
@@ -62,7 +71,7 @@ export const includeLabel = (
   extent.include([x, end + Math.sign(anchor.leader) * height], 4);
   const base = baseWidth(lines, aside, layout, name);
   const valueWidth = (base + (aside ? ASIDE_WIDTH : 0)) * valueSize;
-  const width = Math.max(base, valueWidth) * scale;
+  const width = (measured ?? Math.max(base, valueWidth)) * scale;
   // a label starts LABEL_INDENT left of its leader, as its CSS moves it, or ends LABEL_INDENT
   // right of it when it hangs left; the house's centring leaves room for that on a wide card, but
   // not on a narrow one
@@ -78,13 +87,20 @@ export const includeLabel = (
 };
 
 /** Makes room in the viewBox for a drawn label, at `scale` against the scene. */
-export const includeLabelOf = (extent: Extent, label: Label, scale: number, layout: SceneLayout) =>
+export const includeLabelOf = (
+  extent: Extent,
+  label: Label,
+  scale: number,
+  layout: SceneLayout,
+  measured?: number
+) =>
   includeLabel(extent, label.node, [label.status, label.alert].filter(Boolean).length, {
     aside: Boolean(label.aside) || (label.lanes?.length ?? 0) > 1,
     valueSize: label.valueSize,
     scale,
     layout,
     name: label.name,
+    measured,
   });
 
 /** The line from what a label measures up or down to the label. */

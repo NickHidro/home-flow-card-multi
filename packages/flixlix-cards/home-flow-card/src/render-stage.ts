@@ -1,7 +1,7 @@
 import { html, type TemplateResult } from "lit";
 import { type drawHouse } from "./draw-house";
 import { type Box } from "./extent";
-import { fitLabels, wireScale } from "./label-size";
+import { AC_LABEL_RATIO, fitLabels, wireScale } from "./label-size";
 import { type LabelContext, labelsHtml } from "./render-labels";
 import { gridFade } from "./render-wires";
 import { type FlowConfig } from "./types";
@@ -23,7 +23,7 @@ export const stageHtml = ({
   context,
   selector,
 }: StageInput): TemplateResult => {
-  const fit = fitLabels(width, boxFor);
+  const fit = fitLabels(width, boxFor, layout.acBattery ? AC_LABEL_RATIO : 1);
   const { box, labelUnit } = fit;
   const scaleOfWires = wireScale(fit, config.wire_width);
   return html`

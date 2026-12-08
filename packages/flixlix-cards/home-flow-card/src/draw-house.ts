@@ -10,6 +10,7 @@ import { Extent } from "./extent";
 import { genericPosition } from "./generic-options";
 import { heatPumpScene } from "./heat-pump-node";
 import { type HeatPumpConfig, houseLabels, type Label } from "./labels";
+import { labelRoomFor } from "./label-room";
 import { includeLabel, includeLabelOf, leaderSvg } from "./render-labels";
 import { houseScene, includeCar } from "./render-scene";
 import { acBatteryLabel, acBatteryLook, acBatteryReading } from "./ac-battery-node";
@@ -18,6 +19,10 @@ import { DEFAULT_STATE_OF_CHARGE_SEVERITY, type FlowConfig } from "./types";
 
 /** The house's middle, which the viewBox leans towards so the scene reads as centred. */
 const HOUSE_MIDDLE = (project(HOUSE_SPAN[0])[0] + project(HOUSE_SPAN[1])[0]) / 2;
+
+/** Room round the scene's edge; beside an AC-coupled battery the labels' room is measured, so less. */
+const PADDING = 10;
+const AC_PADDING = 5;
 
 /**
  * Whether the card has a generator to draw. Live it runs only during an outage, which needs the
@@ -109,22 +114,29 @@ export const drawHouse = (
   if (car.reserve) {
     includeCar(extent, layout);
   }
+  // beside an AC-coupled battery the labels take the room their text needs, so the scene draws
+  // larger; elsewhere they keep upstream's rough room
+  const measuring = layout.acBattery ? labelRoomFor(config) : undefined;
+  const widths = new Map(labels.map((label) => [label, measuring?.widthOf(label, hass.locale)]));
   const boxFor = (scale: number) => {
     const withLabels = extent.clone();
-    labels.forEach((label) => includeLabelOf(withLabels, label, scale, layout));
+    labels.forEach((label) => includeLabelOf(withLabels, label, scale, layout, widths.get(label)));
+    const reserve = (node: "grid" | "generator" | "car", lines: number) =>
+      includeLabel(withLabels, node, lines, { scale, layout, measured: measuring?.reserved(node) });
     // the grid's and the generator's labels take turns: keep room for both, so the card keeps
     // its size as the grid goes down and comes back
     if (config.entities.grid) {
-      includeLabel(withLabels, "grid", 0, { scale, layout });
+      reserve("grid", 0);
     }
     if (reserveGenerator) {
-      includeLabel(withLabels, "generator", 0, { scale, layout });
+      reserve("generator", 0);
     }
     if (car.reserve) {
-      includeLabel(withLabels, "car", 1, { scale, layout });
+      reserve("car", 1);
     }
     // centring the house costs width the larger labels of a narrow card need more
-    return withLabels.viewBox(10, HOUSE_MIDDLE, Math.min(Math.max(2 - scale, 0), 1));
+    const pull = Math.min(Math.max(2 - scale, 0), 1);
+    return withLabels.viewBox(layout.acBattery ? AC_PADDING : PADDING, HOUSE_MIDDLE, pull);
   };
   const leaders = labels.map((label) => leaderSvg(label, layout));
   return { labels, scene: scene.draw, leaders, boxFor, layout };

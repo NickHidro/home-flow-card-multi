@@ -203,7 +203,7 @@ test("an AC-coupled battery without a car", async () => {
 
 test("an AC-coupled battery on a wide card", async () => {
   // the scene draws larger beside the stack: the whole card must fit the page to be captured
-  await page.viewport(1040, 1100);
+  await page.viewport(1040, 1200);
   try {
     const card = await mountHouse(
       {

@@ -8,18 +8,25 @@ import { type Box } from "./extent";
  */
 export const LABEL_UNIT = { min: 12 / 9.5, max: 2, maxScale: 1.75 } as const;
 
+/**
+ * Beside an AC-coupled battery the labels grow at this share of the scene's scale, never under
+ * `LABEL_UNIT.min`, so the scene takes the room larger labels would.
+ */
+export const AC_LABEL_RATIO = 0.85;
+
 /** The scene's px per screen unit, and the labels' own, which `LABEL_UNIT` bounds. */
 export type LabelFit = { box: Box; sceneUnit: number; labelUnit: number };
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
 /**
- * The viewBox for a card `width` px wide, with room for labels at their bounded size. A label
+ * The viewBox for a card `width` px wide, with room for labels at their bounded size: `ratio` of
+ * the scene's scale where the bounds allow, so a ratio under 1 lets the scene grow past its labels. A label
  * larger than the scene's scale takes more of the viewBox, which shrinks the scene, which makes
  * the label larger still against it: a few rounds settle it, as the labels take only part of the
  * card. `boxFor` gives the viewBox for labels at a scale against the scene.
  */
-export const fitLabels = (width: number, boxFor: (scale: number) => Box): LabelFit => {
+export const fitLabels = (width: number, boxFor: (scale: number) => Box, ratio = 1): LabelFit => {
   if (width <= 0) {
     return { box: boxFor(1), sceneUnit: 1, labelUnit: 1 };
   }
@@ -28,7 +35,7 @@ export const fitLabels = (width: number, boxFor: (scale: number) => Box): LabelF
   for (let round = 0; round < 8; round += 1) {
     const sceneUnit = width / box.width;
     const next = Math.min(
-      clamp(sceneUnit, LABEL_UNIT.min, LABEL_UNIT.max) / sceneUnit,
+      clamp(sceneUnit * ratio, LABEL_UNIT.min, LABEL_UNIT.max) / sceneUnit,
       LABEL_UNIT.maxScale
     );
     if (Math.abs(next - scale) < 0.001) {
@@ -42,7 +49,7 @@ export const fitLabels = (width: number, boxFor: (scale: number) => Box): LabelF
     box,
     sceneUnit,
     labelUnit: Math.min(
-      clamp(sceneUnit, LABEL_UNIT.min, LABEL_UNIT.max),
+      clamp(sceneUnit * ratio, LABEL_UNIT.min, LABEL_UNIT.max),
       sceneUnit * LABEL_UNIT.maxScale
     ),
   };
