@@ -226,3 +226,25 @@ test("an AC-coupled battery on a wide card", async () => {
     await page.viewport(500, 700);
   }
 });
+
+test("an AC-coupled battery with a car and a heat pump", async () => {
+  const card = await mountHouse(
+    {
+      "sensor.solar": "0",
+      "sensor.battery": "1800",
+      "sensor.grid": "400",
+      "sensor.battery_soc": sensor("40", { unit: "%" }),
+      "sensor.ac_battery_soc": sensor("58", { unit: "%" }),
+      ...acPower("0", "1.6"),
+      "sensor.car_power": sensor("2.4", { unit: "kW" }),
+      "sensor.car_soc": sensor("49", { unit: "%" }),
+      ...heatPumpHeating,
+    },
+    {
+      car: { entity: "sensor.car_power", state_of_charge: "sensor.car_soc" },
+      heat_pump: { ...heatPump, status: "temperature_and_target" },
+      ac_battery: AC_BATTERY,
+    }
+  );
+  await expect.element(card).toMatchScreenshot("ac-battery-heat-pump-car");
+});
