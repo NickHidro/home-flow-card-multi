@@ -9,10 +9,12 @@ import {
 } from "@mdi/js";
 import { nothing, svg } from "lit";
 import { outlinePath } from "./car-outline";
-import { CAR_BOX, CAR_OUTLINES, CAR_SHADOW } from "./car-paths";
+import { CAR_BOX, CAR_OUTLINES } from "./car-paths";
 import { type Extent } from "./extent";
+import { type ScreenPoint } from "./geometry";
 import { wiresSvg } from "./render-wires";
 import { acFixtures, centreHub } from "./ac-scene";
+import { carOffset, carShadow, outletBack } from "./outlet-back";
 import {
   DRAW_ORDER,
   faceTransform,
@@ -110,10 +112,11 @@ const batteryLook = ({ nodes }: ReadyCardState, severity: ChargeSeverity) => {
 };
 
 /** Room for the car in front of the house, kept while it is away or not yet drawn. */
-export const includeCar = (extent: Extent) => {
+export const includeCar = (extent: Extent, layout: SceneLayout) => {
   const box = CAR_BOX;
-  extent.include([box.x, box.y]);
-  extent.include([box.x + box.width, box.y + box.height]);
+  const [dx, dy] = carOffset(layout);
+  extent.include([box.x + dx, box.y + dy]);
+  extent.include([box.x + dx + box.width, box.y + dy + box.height]);
 };
 
 /** The car in front of the house: its box is held in the extent before its image is drawn. */
@@ -131,8 +134,8 @@ const IDLE_FADE = 0.55;
  * inside its own outline. Without `color-mix` a surface shows its lit colour alone. An idle car
  * is faded towards the ground, without its highlight.
  */
-const carSvg = (car: "active" | "idle") =>
-  svg`<g class="node car ${car}" transform="translate(${CAR_BOX.x} ${CAR_BOX.y})">
+const carSvg = (car: "active" | "idle", [dx, dy]: ScreenPoint) =>
+  svg`<g class="node car ${car}" transform="translate(${CAR_BOX.x + dx} ${CAR_BOX.y + dy})">
     <path d=${CAR_PATHS.body} fill="var(--house-car-body-shade)"></path>
     <g clip-path="url(#house-car-body)"><g filter="url(#house-car-soft)" fill="var(--house-car-body)">${tones(CAR_PATHS.bodyTones, "body")}</g></g>
     ${car === "idle" ? nothing : svg`<path d=${CAR_PATHS.shine} fill="var(--house-car-shine)"></path>`}
@@ -193,12 +196,14 @@ export const houseScene = ({
       running: heatPumpWire.power > 0 && cardState.animate && cardState.family === "power",
     },
   });
-  const parts = acBattery ? [...centreHub(houseParts), ...acFixtures(acBattery)] : houseParts;
+  const parts = acBattery
+    ? [...outletBack(centreHub(houseParts), layout), ...acFixtures(acBattery)]
+    : houseParts;
   const include = (extent: Extent) => {
     [houseShell(), ...parts].forEach((part) => includeFaces(extent, part));
     SHADOW.forEach((point) => extent.include(project(point)));
     if (car !== undefined) {
-      CAR_SHADOW.forEach((point) => extent.include(project(point)));
+      carShadow(layout).forEach((point) => extent.include(project(point)));
     }
     if (reserveGenerator && !hasGenerator) {
       fixtures({ solar: false, generator: true })
@@ -211,7 +216,7 @@ export const houseScene = ({
     ${DEFS}
     <ellipse cx=${groundX} cy=${groundY + 30} rx="260" ry="150" fill="url(#house-ground)"></ellipse>
     <polygon points=${points(SHADOW)} fill="var(--house-shadow)" filter="url(#house-blur)" opacity="0.55"></polygon>
-    ${car === undefined ? nothing : svg`<polygon points=${points(CAR_SHADOW)} fill="var(--house-shadow)" filter="url(#house-car-blur)" opacity="0.9"></polygon>`}
+    ${car === undefined ? nothing : svg`<polygon points=${points(carShadow(layout))} fill="var(--house-shadow)" filter="url(#house-car-blur)" opacity="0.9"></polygon>`}
     ${groupSvg(houseShell())}
     ${DRAW_ORDER.map((layer) =>
       "wire" in layer
@@ -223,7 +228,7 @@ export const houseScene = ({
           )
         : parts.filter((part) => part.node === layer.part).map(groupSvg)
     )}
-    ${car === undefined ? nothing : carSvg(car)}
+    ${car === undefined ? nothing : carSvg(car, carOffset(layout))}
   `;
   return { include, draw };
 };

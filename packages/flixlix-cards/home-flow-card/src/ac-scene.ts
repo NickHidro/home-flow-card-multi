@@ -1,6 +1,7 @@
 import { type ChargeLevel } from "@flixlix-cards/shared/utils/severity";
 import { box, face, type Face, type Point, type Shape } from "./geometry";
 import { type HouseNode } from "@flixlix-cards/shared/card-state";
+import { BACK_ALONG_WALL, routeBack } from "./outlet-back";
 import {
   type BatteryLook,
   FRONT,
@@ -192,8 +193,8 @@ const HUB_ROUTES: Partial<Record<HouseNode, Point[]>> = {
     [ON_GABLE, HUB_Y, HUB_Z],
   ],
   home: [
-    [OUTLET_X, ON_FRONT, OUTLET_TOP],
-    [OUTLET_X, ON_FRONT, HOME_OVER_Z],
+    [OUTLET_X - BACK_ALONG_WALL, ON_FRONT, OUTLET_TOP],
+    [OUTLET_X - BACK_ALONG_WALL, ON_FRONT, HOME_OVER_Z],
     [LENGTH - 0.03, ON_FRONT, HOME_OVER_Z],
     [ON_GABLE, FRONT - 0.03, HOME_OVER_Z],
     [ON_GABLE, HOME_RISE_Y, HOME_OVER_Z],
@@ -213,5 +214,13 @@ const HUB_ROUTES: Partial<Record<HouseNode, Point[]>> = {
 };
 
 /** A node's wire as drawn: with an AC-coupled battery, into the moved inverter. */
-export const houseWireRoute = (node: HouseNode, layout: SceneLayout): Point[] =>
-  (layout.acBattery ? HUB_ROUTES[node] : undefined) ?? wireRoute(node, layout);
+export const houseWireRoute = (node: HouseNode, layout: SceneLayout): Point[] => {
+  if (!layout.acBattery) {
+    return wireRoute(node, layout);
+  }
+  // the car and the heat pump follow the outlet back along the wall
+  if (node === "car" || node === "heat_pump") {
+    return routeBack(node, wireRoute(node, layout), layout);
+  }
+  return HUB_ROUTES[node] ?? wireRoute(node, layout);
+};

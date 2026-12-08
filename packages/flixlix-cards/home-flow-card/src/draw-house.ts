@@ -107,7 +107,7 @@ export const drawHouse = (
   scene.include(extent);
   // the car keeps its room while it is away, so the house does not jump as it comes and goes
   if (car.reserve) {
-    includeCar(extent);
+    includeCar(extent, layout);
   }
   const boxFor = (scale: number) => {
     const withLabels = extent.clone();

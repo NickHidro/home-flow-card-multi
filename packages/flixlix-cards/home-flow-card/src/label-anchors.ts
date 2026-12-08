@@ -1,6 +1,7 @@
 import { type HouseNode } from "@flixlix-cards/shared/card-state";
 import { AC_LABEL_AT, HUB_Y } from "./ac-scene";
 import { CAR_LABEL_AT } from "./car-paths";
+import { back } from "./outlet-back";
 import { type Point, project } from "./geometry";
 import {
   FRONT,
@@ -67,9 +68,17 @@ const GRID_UNDER_CABLE: LabelAnchor = { at: LABEL_ANCHORS.grid.at, leader: 24, s
 const onCable = (anchor: LabelAnchor, layout: SceneLayout): LabelAnchor =>
   layout.acBattery ? { ...anchor, at: [anchor.at[0], HUB_Y, anchor.at[2]] } : anchor;
 
+/** With an AC-coupled battery the outlet's side of the house moves back along the wall. */
+const besideStack = (anchor: LabelAnchor, layout: SceneLayout): LabelAnchor =>
+  layout.acBattery ? { ...anchor, at: back(anchor.at) } : anchor;
+
 export const labelAnchor = (node: LabelledNode, layout: SceneLayout): LabelAnchor => {
   if (node === "heat_pump") {
-    return heatPumpAnchor(layout);
+    // with a car it stays at the wall's far end
+    return layout.car ? heatPumpAnchor(layout) : besideStack(heatPumpAnchor(layout), layout);
+  }
+  if (node === "home" || node === "car") {
+    return besideStack(LABEL_ANCHORS[node], layout);
   }
   if (node === "grid") {
     return onCable(layout.generatorBesideGrid ? GRID_UNDER_CABLE : LABEL_ANCHORS.grid, layout);
