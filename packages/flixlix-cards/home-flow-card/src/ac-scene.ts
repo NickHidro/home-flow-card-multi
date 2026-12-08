@@ -171,8 +171,14 @@ export const AC_ROUTE: Point[] = [
 export const HOME_OVER_Z = 3.95;
 /** The outlet's top, 3.35 up the front wall. */
 const OUTLET_TOP = 3.35;
-/** The solar wire comes down onto the inverter's top just inside the panels' edge. */
+/**
+ * The solar wire runs along the roof a little below the house's own, then steps up the roof between
+ * the panels and the gable to come down onto the inverter's top behind the home wire's rise, so
+ * the two never cross.
+ */
+export const SOLAR_ROOF_Y = 5.6;
 const SOLAR_Y = PANELS.y0 + 0.05;
+const SOLAR_STEP_X = ON_GABLE - 0.45;
 /** The home wire leaves the inverter's top on the side towards the front, beside the solar wire. */
 const HOME_RISE_Y = HUB.y1 - 0.25;
 const GRID_CABLE_END = 40;
@@ -183,7 +189,13 @@ const GENERATOR_WIRE_Y = HUB.y0 + 0.1;
  * stack, round the front corner and down into the outlet's top.
  */
 const HUB_ROUTES: Partial<Record<HouseNode, Point[]>> = {
-  solar: [onRoof(PANELS.x1 - 0.4, SOLAR_Y), onRoof(ON_GABLE, SOLAR_Y), [ON_GABLE, SOLAR_Y, HUB.z1]],
+  solar: [
+    onRoof(PANELS.x1 - 0.4, SOLAR_ROOF_Y),
+    onRoof(SOLAR_STEP_X, SOLAR_ROOF_Y),
+    onRoof(SOLAR_STEP_X, SOLAR_Y),
+    onRoof(ON_GABLE, SOLAR_Y),
+    [ON_GABLE, SOLAR_Y, HUB.z1],
+  ],
   battery: [
     [ON_GABLE, WALL_BATTERY_END, HUB_Z],
     [ON_GABLE, HUB_Y, HUB_Z],

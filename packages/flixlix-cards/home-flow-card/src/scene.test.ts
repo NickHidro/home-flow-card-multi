@@ -9,6 +9,7 @@ import {
   centreHub,
   HUB,
   HUB_Y,
+  SOLAR_ROOF_Y,
   HOME_OVER_Z,
   houseWireRoute,
 } from "./ac-scene";
@@ -240,6 +241,15 @@ describe("an AC-coupled battery", () => {
     }
     expect(AC_ROUTE[0]?.[1]).toBe(AC_STACK.y0);
     expect(AC_ROUTE[0]?.[2]).toBe(AC_ROUTE.at(-1)?.[2]);
+  });
+
+  test("the solar wire runs along the roof below the panels' top edge", () => {
+    const solar = houseWireRoute("solar", { car: true, acBattery: true });
+    expect(solar[0]?.[1]).toBe(SOLAR_ROOF_Y);
+    expect(SOLAR_ROOF_Y).toBeGreaterThan(WIRE_ROUTES.solar[0]?.[1] ?? 0);
+    // it comes down the gable behind the home wire's rise, so the two never cross
+    const home = houseWireRoute("home", { car: true, acBattery: true });
+    expect(solar.at(-1)?.[1]).toBeLessThan(home.at(-1)?.[1] ?? 0);
   });
 
   test("the grid's label follows its cable", () => {
