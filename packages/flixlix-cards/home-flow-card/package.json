@@ -1,7 +1,7 @@
 {
   "name": "home-flow-card",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "description": "Home Flow Card fork with a second, AC-coupled battery and inverter",
   "keywords": [
