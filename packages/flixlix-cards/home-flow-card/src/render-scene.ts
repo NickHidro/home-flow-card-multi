@@ -12,7 +12,7 @@ import { outlinePath } from "./car-outline";
 import { CAR_BOX, CAR_OUTLINES, CAR_SHADOW } from "./car-paths";
 import { type Extent } from "./extent";
 import { wiresSvg } from "./render-wires";
-import { AC_ROUTE, acFixtures } from "./ac-scene";
+import { AC_ROUTE, acFixtures, centreHub } from "./ac-scene";
 import {
   DRAW_ORDER,
   faceTransform,
@@ -194,7 +194,7 @@ export const houseScene = ({
       running: heatPumpWire.power > 0 && cardState.animate && cardState.family === "power",
     },
   });
-  const parts = acBattery ? [...houseParts, ...acFixtures(acBattery)] : houseParts;
+  const parts = acBattery ? [...centreHub(houseParts), ...acFixtures(acBattery)] : houseParts;
   const include = (extent: Extent) => {
     [houseShell(), ...parts].forEach((part) => includeFaces(extent, part));
     SHADOW.forEach((point) => extent.include(project(point)));

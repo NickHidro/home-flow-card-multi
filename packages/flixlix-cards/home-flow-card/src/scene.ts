@@ -360,8 +360,8 @@ export const DRAW_ORDER: readonly (
   { part: "generator" },
   { part: "battery" },
   { wire: "battery" }, // from the battery's visible side into the inverter's back
-  { link: "ac_battery" }, // out of the cabinet's hidden end, into the inverter's bottom
   { part: "inverter" },
+  { link: "ac_battery" }, // out of the cabinet's hidden end onto the inverter's visible side
   { part: "ac_battery" },
   { wire: "heat_pump" }, // out of the heat pump's side into the outlet's
   { part: "heat_pump" },

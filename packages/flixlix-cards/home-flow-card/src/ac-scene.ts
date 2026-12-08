@@ -4,13 +4,19 @@ import { type HouseNode } from "@flixlix-cards/shared/card-state";
 import {
   type BatteryLook,
   FRONT,
+  GENERATOR_X,
+  GENERATOR_Y,
   INVERTER,
+  INVERTER_Y,
   LENGTH,
   ON_FRONT,
   ON_GABLE,
+  onRoof,
   OUTLET_X,
+  PANELS,
   type SceneGroup,
   type SceneLayout,
+  WIRE_ROUTES,
   wireRoute,
 } from "./scene";
 
@@ -18,8 +24,8 @@ import {
  * An AC-coupled battery, such as a FoxESS stack: a cabinet standing on four short feet on the
  * ground against the gable, left of the inverter. A taller control module sits on top of four
  * battery modules. Its front looks along x, as the wall battery's does, and carries the icon, the
- * control module's connector window and the charge bar. It is as tall as the wall battery and
- * reaches the inverter's top, so the home wire goes over it.
+ * control module's connector window and the charge bar. It reaches the inverter's top, so the home
+ * wire goes over it.
  */
 export const AC_STACK = {
   x1: LENGTH + 0.62,
@@ -124,39 +130,85 @@ export const acFixtures = (look: BatteryLook): SceneGroup[] => [
   { node: "ac_battery", shapes: acBattery(look) },
 ];
 
-/** Where the AC-coupled battery's wire runs along the wall, below its cabinet's top. */
-const AC_WIRE_Z = 1.3;
-/** It rises into the inverter's bottom beside the grid cable, on the side towards the battery. */
-const AC_RISE_Y = INVERTER.y1 - 0.2;
+/**
+ * With an AC-coupled battery the inverter, where every wire meets, moves along the gable to the
+ * middle between the wall battery's end and the stack, so both batteries' wires into it show.
+ */
+/** Where the wall battery's wire leaves its end. */
+const WALL_BATTERY_END = WIRE_ROUTES.battery[0]?.[1] ?? 2.6;
+const HUB_SHIFT = (WALL_BATTERY_END + AC_STACK.y0) / 2 - INVERTER_Y;
+export const HUB = { ...INVERTER, y0: INVERTER.y0 + HUB_SHIFT, y1: INVERTER.y1 + HUB_SHIFT };
+export const HUB_Y = INVERTER_Y + HUB_SHIFT;
+const HUB_Z = (HUB.z0 + HUB.z1) / 2;
+
+const shiftPoint = ([x, y, z]: Point): Point => [x, y + HUB_SHIFT, z];
+
+/** The house's groups with the inverter moved to the middle. */
+export const centreHub = (groups: SceneGroup[]): SceneGroup[] =>
+  groups.map((group) =>
+    group.node === "inverter"
+      ? {
+          ...group,
+          shapes: group.shapes.map((shape): Shape =>
+            shape.kind === "face"
+              ? { ...shape, points: shape.points.map(shiftPoint) }
+              : { ...shape, at: shiftPoint(shape.at) }
+          ),
+        }
+      : group
+  );
 
 /**
- * The AC-coupled battery's wire: out of its cabinet's hidden end, along the wall and up into the
- * inverter's bottom, which stands for the switchboard. A plain track until stage 3 gives it power.
+ * The AC-coupled battery's wire: level out of its cabinet's hidden end into the inverter's side,
+ * as the wall battery's comes into the other side. A plain track until stage 3 gives it power.
  */
 export const AC_ROUTE: Point[] = [
-  [ON_GABLE, AC_STACK.y0, AC_WIRE_Z],
-  [ON_GABLE, AC_RISE_Y, AC_WIRE_Z],
-  [ON_GABLE, AC_RISE_Y, INVERTER.z0],
+  [ON_GABLE, AC_STACK.y0, HUB_Z],
+  [ON_GABLE, HUB.y1, HUB_Z],
 ];
 
 /** Where the home wire runs over the battery, under the eave. */
 export const HOME_OVER_Z = 3.95;
 /** The outlet's top, 3.35 up the front wall. */
 const OUTLET_TOP = 3.35;
+/** The solar wire comes down onto the inverter's top just inside the panels' edge. */
+const SOLAR_Y = PANELS.y0 + 0.05;
+/** The home wire leaves the inverter's top on the side towards the front, beside the solar wire. */
+const HOME_RISE_Y = HUB.y1 - 0.25;
+const GRID_CABLE_END = 40;
+const GENERATOR_WIRE_Y = HUB.y0 + 0.1;
 
 /**
- * With an AC-coupled battery the home wire leaves the inverter's top beside the solar wire, runs
- * along the gable over the battery, round the front corner and down into the outlet's top.
+ * Every wire into the moved inverter. The home wire leaves its top, runs along the gable over the
+ * stack, round the front corner and down into the outlet's top.
  */
-const HOME_OVER_ROUTE: Point[] = [
-  [OUTLET_X, ON_FRONT, OUTLET_TOP],
-  [OUTLET_X, ON_FRONT, HOME_OVER_Z],
-  [LENGTH - 0.03, ON_FRONT, HOME_OVER_Z],
-  [ON_GABLE, FRONT - 0.03, HOME_OVER_Z],
-  [ON_GABLE, INVERTER.y1 - 0.25, HOME_OVER_Z],
-  [ON_GABLE, INVERTER.y1 - 0.25, INVERTER.z1],
-];
+const HUB_ROUTES: Partial<Record<HouseNode, Point[]>> = {
+  solar: [onRoof(PANELS.x1 - 0.4, SOLAR_Y), onRoof(ON_GABLE, SOLAR_Y), [ON_GABLE, SOLAR_Y, HUB.z1]],
+  battery: [
+    [ON_GABLE, WALL_BATTERY_END, HUB_Z],
+    [ON_GABLE, HUB_Y, HUB_Z],
+  ],
+  home: [
+    [OUTLET_X, ON_FRONT, OUTLET_TOP],
+    [OUTLET_X, ON_FRONT, HOME_OVER_Z],
+    [LENGTH - 0.03, ON_FRONT, HOME_OVER_Z],
+    [ON_GABLE, FRONT - 0.03, HOME_OVER_Z],
+    [ON_GABLE, HOME_RISE_Y, HOME_OVER_Z],
+    [ON_GABLE, HOME_RISE_Y, HUB.z1],
+  ],
+  grid: [
+    [GRID_CABLE_END, HUB_Y, 0.02],
+    [ON_GABLE, HUB_Y, 0.02],
+    [ON_GABLE, HUB_Y, HUB_Z],
+  ],
+  generator: [
+    [GENERATOR_X, GENERATOR_Y, 0.02],
+    [GENERATOR_X, GENERATOR_WIRE_Y, 0.02],
+    [ON_GABLE, GENERATOR_WIRE_Y, 0.02],
+    [ON_GABLE, GENERATOR_WIRE_Y, HUB_Z],
+  ],
+};
 
-/** A node's wire as drawn: the home wire goes over an AC-coupled battery. */
+/** A node's wire as drawn: with an AC-coupled battery, into the moved inverter. */
 export const houseWireRoute = (node: HouseNode, layout: SceneLayout): Point[] =>
-  node === "home" && layout.acBattery ? HOME_OVER_ROUTE : wireRoute(node, layout);
+  (layout.acBattery ? HUB_ROUTES[node] : undefined) ?? wireRoute(node, layout);

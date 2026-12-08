@@ -1,4 +1,5 @@
 import { type HouseNode } from "@flixlix-cards/shared/card-state";
+import { HUB_Y } from "./ac-scene";
 import { CAR_LABEL_AT } from "./car-paths";
 import { type Point, project } from "./geometry";
 import {
@@ -60,9 +61,16 @@ const heatPumpAnchor = (layout: SceneLayout): LabelAnchor => {
 /** Under the grid cable, clear of the generator's label above it. */
 const GRID_UNDER_CABLE: LabelAnchor = { at: LABEL_ANCHORS.grid.at, leader: 24, side: "left" };
 
+/** An anchor on the grid cable follows it when the inverter moves for an AC-coupled battery. */
+const onCable = (anchor: LabelAnchor, layout: SceneLayout): LabelAnchor =>
+  layout.acBattery ? { ...anchor, at: [anchor.at[0], HUB_Y, anchor.at[2]] } : anchor;
+
 export const labelAnchor = (node: LabelledNode, layout: SceneLayout): LabelAnchor => {
   if (node === "heat_pump") {
     return heatPumpAnchor(layout);
   }
-  return node === "grid" && layout.generatorBesideGrid ? GRID_UNDER_CABLE : LABEL_ANCHORS[node];
+  if (node === "grid") {
+    return onCable(layout.generatorBesideGrid ? GRID_UNDER_CABLE : LABEL_ANCHORS.grid, layout);
+  }
+  return LABEL_ANCHORS[node];
 };

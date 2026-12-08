@@ -6,6 +6,9 @@ import {
   AC_STACK,
   AC_STACK_TOP,
   acFixtures,
+  centreHub,
+  HUB,
+  HUB_Y,
   HOME_OVER_Z,
   houseWireRoute,
 } from "./ac-scene";
@@ -208,17 +211,39 @@ describe("an AC-coupled battery", () => {
     expect(home[across]?.[2]).toBe(HOME_OVER_Z);
     expect(home[across + 1]?.[2]).toBe(HOME_OVER_Z);
     expect(HOME_OVER_Z).toBeGreaterThan(AC_STACK_TOP + 0.5);
-    expect(home.at(-1)?.[2]).toBe(INVERTER.z1);
+    expect(home.at(-1)?.[2]).toBe(HUB.z1);
     expect(home[0]?.[2]).toBeCloseTo(3.35);
   });
 
-  test("its wire runs from beside the cabinet into the inverter's bottom", () => {
-    const [x, y, z] = AC_ROUTE.at(-1) ?? [0, 0, 0];
-    expect(x).toBeCloseTo(11.07);
-    expect(y).toBeGreaterThan(INVERTER.y0);
-    expect(y).toBeLessThan(INVERTER.y1);
-    expect(z).toBe(INVERTER.z0);
+  test("moves the inverter to the middle between the two batteries", () => {
+    const wallBatteryEnd = WIRE_ROUTES.battery[0]?.[1] ?? 0;
+    expect(HUB.y0 - wallBatteryEnd).toBeCloseTo(AC_STACK.y0 - HUB.y1);
+    expect(HUB.y0 - wallBatteryEnd).toBeGreaterThan(1);
+    const inverter = centreHub(fixtures({ solar: false })).find((g) => g.node === "inverter");
+    const ys = inverter?.shapes.flatMap((shape) =>
+      shape.kind === "face" ? shape.points.map(([, y]) => y) : [shape.at[1]]
+    );
+    expect(Math.min(...(ys ?? []))).toBeCloseTo(HUB.y0);
+    expect(Math.max(...(ys ?? []))).toBeCloseTo(HUB.y1);
+  });
+
+  test("every wire then ends at the moved inverter, the stack's level into its side", () => {
+    const layout = { car: true, acBattery: true };
+    const nodes = ["solar", "battery", "home", "grid", "generator"] as const;
+    const ends = [...nodes.map((node) => houseWireRoute(node, layout).at(-1)), AC_ROUTE.at(-1)];
+    for (const end of ends) {
+      const [, y, z] = end ?? [0, 0, 0];
+      expect(y).toBeGreaterThanOrEqual(HUB.y0);
+      expect(y).toBeLessThanOrEqual(HUB.y1);
+      expect(z).toBeGreaterThanOrEqual(HUB.z0);
+      expect(z).toBeLessThanOrEqual(HUB.z1);
+    }
     expect(AC_ROUTE[0]?.[1]).toBe(AC_STACK.y0);
-    expect(AC_ROUTE[0]?.[2]).toBeLessThan(AC_STACK_TOP);
+    expect(AC_ROUTE[0]?.[2]).toBe(AC_ROUTE.at(-1)?.[2]);
+  });
+
+  test("the grid's label follows its cable", () => {
+    expect(labelAnchor("grid", { car: true, acBattery: true }).at[1]).toBe(HUB_Y);
+    expect(labelAnchor("grid", { car: true }).at[1]).toBe(INVERTER.y0 + 0.55);
   });
 });
